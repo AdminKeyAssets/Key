@@ -97,6 +97,15 @@ class AssetController extends BaseController
         $this->updateRenovationPaymentsHelper = $updateRenovationPaymentsHelper;
     }
 
+    // Asset lists only read unpaid schedule rows
+    private function listRelations(): array
+    {
+        // Some rental dates are stored as Y-m-d H:i:s instead of Y/m/d
+        $unpaid = fn ($query) => $query->where('status', 0)->orderByRaw("REPLACE(payment_date, '-', '/')")->orderBy('id');
+
+        return ['investors.admin', 'payments' => $unpaid, 'rentals' => $unpaid, 'renovationPayments' => $unpaid];
+    }
+
     /**
      * @param Request $request
      * @return Application|Factory|View
@@ -309,7 +318,7 @@ class AssetController extends BaseController
 
         // For simple pagination without complex ordering logic
         $this->baseData['allData'] = $query
-            ->with(['investors.admin', 'payments', 'rentals', 'renovationPayments'])
+            ->with($this->listRelations())
             ->paginate(25);
         
         // Add sorting parameters to pagination links
@@ -533,7 +542,7 @@ class AssetController extends BaseController
 
         // Simple pagination for all sorting cases
         $this->baseData['allData'] = $userAssets
-            ->with(['investors.admin', 'payments', 'rentals', 'renovationPayments'])
+            ->with($this->listRelations())
             ->paginate(25);
         
         // Add sorting parameters to pagination links

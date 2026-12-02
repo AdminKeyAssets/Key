@@ -10,6 +10,7 @@ if (!$user) {
 }
 ?>
 @section('content')
+    @include('admin::includes.actions.icon-sprite')
     <div id="admin">
         <div id="page-wrapper">
             <div id="page-container" class="sidebar-partial sidebar-visible-lg sidebar-no-animations">
