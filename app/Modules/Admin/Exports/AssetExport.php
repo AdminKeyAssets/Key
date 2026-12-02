@@ -175,7 +175,8 @@ class AssetExport implements FromCollection, WithHeadings, WithEvents
             //
             // Next Installment (only first payment within range, or fallback to existing logic)
             //
-            $nextInstallment = '';
+            $nextInstallmentDate   = '';
+            $nextInstallmentAmount = '';
             if ($paymentFilter && $start && $end && $asset->agreement_status === 'Installments') {
                 // Filter payments within [start, end], then pick earliest by payment_date
                 $firstPayment = $asset->payments
@@ -192,7 +193,8 @@ class AssetExport implements FromCollection, WithHeadings, WithEvents
                         ? number_format($firstPayment->left_amount, 0, ".", ",") . '$'
                         : number_format($firstPayment->amount, 0, ".", ",") . '$';
 
-                    $nextInstallment = $firstPayment->payment_date . ' - ' . $amt;
+                    $nextInstallmentDate   = $firstPayment->payment_date;
+                    $nextInstallmentAmount = $amt;
                 }
             } else {
                 // Fallback: original “first unpaid installment” logic
@@ -210,12 +212,12 @@ class AssetExport implements FromCollection, WithHeadings, WithEvents
                             ->filter(fn($p) => strtotime($p->payment_date) < $now)
                             ->sum('left_amount');
 
-                        $nextInstallment = Carbon::parse($first->payment_date)
-                                ->format('Y/m/d')
-                            . ' - ' . number_format($overdueSum, 0, ".", ",") . '$';
+                        $nextInstallmentDate   = Carbon::parse($first->payment_date)
+                            ->format('Y/m/d');
+                        $nextInstallmentAmount = number_format($overdueSum, 0, ".", ",") . '$';
                     } else {
-                        $nextInstallment = $first->payment_date
-                            . ' - ' . number_format($first->left_amount, 0, ".", ",") . '$';
+                        $nextInstallmentDate   = $first->payment_date;
+                        $nextInstallmentAmount = number_format($first->left_amount, 0, ".", ",") . '$';
                     }
                 }
             }
@@ -223,7 +225,8 @@ class AssetExport implements FromCollection, WithHeadings, WithEvents
             //
             // Next Rent (only first rental within range, or fallback to existing logic)
             //
-            $nextRent = '';
+            $nextRentDate   = '';
+            $nextRentAmount = '';
             if ($paymentFilter && $start && $end && $asset->asset_status === 'Rented') {
                 $firstRental = $asset->rentals
                     ->filter(fn($r) =>
@@ -238,7 +241,8 @@ class AssetExport implements FromCollection, WithHeadings, WithEvents
                         ? number_format($firstRental->left_amount, 0, ".", ",") . '$'
                         : number_format($firstRental->amount, 0, ".", ",") . '$';
 
-                    $nextRent = $firstRental->payment_date . ' - ' . $amt;
+                    $nextRentDate   = $firstRental->payment_date;
+                    $nextRentAmount = $amt;
                 }
             } else {
                 // Fallback: original “first unpaid rent” logic
@@ -256,12 +260,12 @@ class AssetExport implements FromCollection, WithHeadings, WithEvents
                             ->filter(fn($r) => strtotime($r->payment_date) < $now)
                             ->sum('left_amount');
 
-                        $nextRent = Carbon::parse($first->payment_date)
-                                ->format('Y/m/d')
-                            . ' - ' . number_format($overdueSum, 0, ".", ",") . '$';
+                        $nextRentDate   = Carbon::parse($first->payment_date)
+                            ->format('Y/m/d');
+                        $nextRentAmount = number_format($overdueSum, 0, ".", ",") . '$';
                     } else {
-                        $nextRent = $first->payment_date
-                            . ' - ' . number_format($first->left_amount, 0, ".", ",") . '$';
+                        $nextRentDate   = $first->payment_date;
+                        $nextRentAmount = number_format($first->left_amount, 0, ".", ",") . '$';
                     }
                 }
             }
@@ -270,7 +274,8 @@ class AssetExport implements FromCollection, WithHeadings, WithEvents
             // Next Renovation (only first renovation payment within range, or fallback to
             // the first unpaid one) — mirrors the Next Renovation column on the assets list.
             //
-            $nextRenovation = '';
+            $nextRenovationDate   = '';
+            $nextRenovationAmount = '';
             if (! $isDeveloper && $asset->renovation_status === 'In Progress') {
                 $unpaidRenovations = $asset->renovationPayments->where('status', 0);
 
@@ -290,12 +295,12 @@ class AssetExport implements FromCollection, WithHeadings, WithEvents
                             ->filter(fn($r) => strtotime($r->payment_date) < $now)
                             ->sum('left_amount');
 
-                        $nextRenovation = Carbon::parse($first->payment_date)
-                                ->format('Y/m/d')
-                            . ' - ' . number_format($overdueSum, 2, ".", ",") . '$';
+                        $nextRenovationDate   = Carbon::parse($first->payment_date)
+                            ->format('Y/m/d');
+                        $nextRenovationAmount = number_format($overdueSum, 2, ".", ",") . '$';
                     } else {
-                        $nextRenovation = $first->payment_date
-                            . ' - ' . number_format($first->left_amount, 2, ".", ",") . '$';
+                        $nextRenovationDate   = $first->payment_date;
+                        $nextRenovationAmount = number_format($first->left_amount, 2, ".", ",") . '$';
                     }
                 }
             }
@@ -308,13 +313,19 @@ class AssetExport implements FromCollection, WithHeadings, WithEvents
                 'Name'              => $asset->project_name,
                 'City'              => $asset->city,
                 'Investor'          => $investors,
-                'Asset Type / Size' => $asset->flat_number
-                    ? $blockPrefix . $asset->type . ' N' . $asset->flat_number . ' - ' . $asset->area . ' sq.m'
+                'Asset Type'        => $asset->flat_number
+                    ? $blockPrefix . $asset->type . ' N' . $asset->flat_number
+                    : '',
+                'Asset Size'        => $asset->flat_number
+                    ? $asset->area . ' sq.m'
                     : '',
                 'Agreement Status'  => $asset->agreement_status,
-                'Next Installment'  => $nextInstallment,
-                'Next Rent'         => $nextRent,
-                'Next Renovation'   => $nextRenovation,
+                'Next Installment (date)'   => $nextInstallmentDate,
+                'Next Installment (amount)' => $nextInstallmentAmount,
+                'Next Rent (date)'          => $nextRentDate,
+                'Next Rent (amount)'        => $nextRentAmount,
+                'Next Renovation (date)'    => $nextRenovationDate,
+                'Next Renovation (amount)'  => $nextRenovationAmount,
             ];
         });
 
@@ -327,11 +338,15 @@ class AssetExport implements FromCollection, WithHeadings, WithEvents
             'Name',
             'City',
             'Investor',
-            'Asset Type / Size',
+            'Asset Type',
+            'Asset Size',
             'Agreement Status',
-            'Next Installment',
-            'Next Rent',
-            'Next Renovation',
+            'Next Installment (date)',
+            'Next Installment (amount)',
+            'Next Rent (date)',
+            'Next Rent (amount)',
+            'Next Renovation (date)',
+            'Next Renovation (amount)',
         ];
     }
 
