@@ -4,6 +4,7 @@ namespace App\Modules\Admin\Models\User;
 
 use App\Modules\Asset\Models\Asset;
 use App\Modules\Asset\Models\Comment;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 
@@ -100,5 +101,12 @@ class Investor  extends Authenticatable
             $surname = $this->attributes['surname'] ?? '';
             $this->attributes['full_name'] = trim("$name $surname");
         }
+    }
+
+    public function scopeVisibleTo(Builder $query, int $adminId): Builder
+    {
+        return $query->where(fn (Builder $q) => $q
+            ->where($q->qualifyColumn('admin_id'), $adminId)
+            ->orWhereHas('assets', fn (Builder $a) => $a->where('assets.manager_id', $adminId)));
     }
 }

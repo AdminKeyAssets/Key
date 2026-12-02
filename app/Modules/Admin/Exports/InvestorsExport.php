@@ -27,7 +27,7 @@ class InvestorsExport implements FromCollection, WithHeadings, WithEvents
         $query = Investor::query();
 
         if (auth()->user()->getRolesNameAttribute() != 'administrator') {
-            $query->where('admin_id', auth()->user()->getAuthIdentifier());
+            $query->visibleTo(auth()->user()->getAuthIdentifier());
         }
         if (!empty($this->filters['citizenship'])) {
             $query->where('citizenship', '=', $this->filters['citizenship']);

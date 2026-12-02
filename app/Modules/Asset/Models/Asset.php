@@ -4,6 +4,7 @@ namespace App\Modules\Asset\Models;
 
 use App\Modules\Admin\Models\User\Admin;
 use App\Modules\Admin\Models\User\Investor;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 class Asset extends Model
@@ -147,5 +148,12 @@ class Asset extends Model
     public function manager()
     {
         return $this->belongsTo(Admin::class, 'manager_id');
+    }
+
+    public function scopeVisibleTo(Builder $query, int $adminId): Builder
+    {
+        return $query->where(fn (Builder $q) => $q
+            ->where($q->qualifyColumn('admin_id'), $adminId)
+            ->orWhere($q->qualifyColumn('manager_id'), $adminId));
     }
 }

@@ -121,7 +121,7 @@ class AssetController extends BaseController
         }
 
         if (auth()->user()->getRolesNameAttribute() != 'administrator') {
-            $query->where('admin_id', '=', $userId);
+            $query->visibleTo($userId);
         }
         
         // Handle status filtering based on status parameter
@@ -651,7 +651,7 @@ class AssetController extends BaseController
                 if (auth()->user()->getRolesNameAttribute() == 'administrator') {
                     $this->baseData['investors'] = Investor::get(['name', 'surname', 'full_name', 'id']);
                 } else {
-                    $this->baseData['investors'] = Investor::where('admin_id', auth()->user()->getAuthIdentifier())->get(['name', 'surname', 'full_name', 'id']);
+                    $this->baseData['investors'] = Investor::visibleTo(auth()->user()->getAuthIdentifier())->get(['name', 'surname', 'full_name', 'id']);
                 }
             }
         } catch (\Exception $ex) {
@@ -1441,7 +1441,8 @@ class AssetController extends BaseController
 
         // Asset managers may only copy from the projects in their own portfolio.
         if (\Auth::guard('admin')->check() && auth()->user()->getRolesNameAttribute() !== 'administrator') {
-            $assets->where('admin_id', auth()->user()->getAuthIdentifier());
+            $userId = auth()->user()->getAuthIdentifier();
+            $assets->where(fn ($q) => $q->where('admin_id', $userId)->orWhere('manager_id', $userId));
         }
 
         $this->baseData['assets'] = $assets->get();
@@ -1455,7 +1456,7 @@ class AssetController extends BaseController
 
         // Keep the copy source within the manager's own portfolio.
         if (\Auth::guard('admin')->check() && auth()->user()->getRolesNameAttribute() !== 'administrator') {
-            $query->where('admin_id', auth()->user()->getAuthIdentifier());
+            $query->visibleTo(auth()->user()->getAuthIdentifier());
         }
 
         $asset = $query->first();
@@ -1540,26 +1541,26 @@ class AssetController extends BaseController
                     ->orderBy('project_name')
                     ->get();
             } else {
-                $this->baseData['investors'] = Investor::where('admin_id', auth()->user()->getAuthIdentifier())
+                $this->baseData['investors'] = Investor::visibleTo(auth()->user()->getAuthIdentifier())
                     ->orderBy('name')
                     ->orderBy('surname')
                     ->get();
                 $this->baseData['managers'] = [];
 
-                $this->baseData['types'] = Asset::where('admin_id', auth()->user()->getAuthIdentifier())
+                $this->baseData['types'] = Asset::visibleTo(auth()->user()->getAuthIdentifier())
                     ->select('type', DB::raw('MAX(id) as max_id'))
                     ->groupBy('type')
                     ->orderBy('type')
                     ->get();
 
 
-                $this->baseData['statuses'] = Asset::where('admin_id', auth()->user()->getAuthIdentifier())
+                $this->baseData['statuses'] = Asset::visibleTo(auth()->user()->getAuthIdentifier())
                     ->select('asset_status', DB::raw('MAX(id) as max_id'))
                     ->groupBy('asset_status')
                     ->orderBy('asset_status')
                     ->get();
 
-                $this->baseData['assets'] = Asset::where('admin_id', auth()->user()->getAuthIdentifier())
+                $this->baseData['assets'] = Asset::visibleTo(auth()->user()->getAuthIdentifier())
                     ->select('project_name', DB::raw('MAX(id) as max_id'))
                     ->groupBy('project_name')
                     ->orderBy('project_name')

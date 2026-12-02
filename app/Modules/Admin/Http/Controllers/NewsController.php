@@ -547,7 +547,7 @@ class NewsController extends BaseController
             return Investor::select(['id', 'name', 'surname', 'full_name'])->get();
         } else {
             // Regular managers can access investors attached to their assets
-            return Investor::where('admin_id', Auth::id())->select(['id', 'name', 'surname', 'full_name'])->get();
+            return Investor::visibleTo(Auth::id())->select(['id', 'name', 'surname', 'full_name'])->get();
         }
     }
 

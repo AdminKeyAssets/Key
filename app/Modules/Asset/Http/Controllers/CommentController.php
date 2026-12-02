@@ -247,7 +247,7 @@ class CommentController extends BaseController
             $assets = Asset::where('investor_id', $user->getAuthIdentifier())->get();
         } elseif (Auth::guard('admin')->check()) {
             if (in_array($user->getRolesNameAttribute(), $managers)) {
-                $assets = Asset::where('admin_id', $user->getAuthIdentifier())->get();
+                $assets = Asset::visibleTo($user->getAuthIdentifier())->get();
             } else if ($user->getRolesNameAttribute() === 'administrator') {
                 $assets = Asset::all();
             }

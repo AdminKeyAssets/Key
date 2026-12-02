@@ -29,7 +29,7 @@ class AssetExport implements FromCollection, WithHeadings, WithEvents
         $isDeveloper = false;
 
         if (\Auth::guard('admin')->check() && auth()->user()->getRolesNameAttribute() !== 'administrator') {
-            $query->where('admin_id', $userId);
+            $query->visibleTo($userId);
         }
 
         if (\Auth::guard('investor')->check()) {

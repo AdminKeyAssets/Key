@@ -37,9 +37,7 @@ class NotificationController extends BaseController
             });
         } elseif (Auth::guard('admin')->check()) {
             if ($user->hasRole('Asset Manager')) {
-                $query->whereHas('asset', function ($q) use ($user) {
-                    $q->where('admin_id', $user->id);
-                });
+                $query->whereHas('asset', fn ($q) => $q->visibleTo($user->id));
             }
         }
 
@@ -86,9 +84,7 @@ class NotificationController extends BaseController
             });
         } elseif (Auth::guard('admin')->check()) {
             if ($user->hasRole('Asset Manager')) {
-                $query->whereHas('asset', function ($q) use ($user) {
-                    $q->where('admin_id', $user->id);
-                });
+                $query->whereHas('asset', fn ($q) => $q->visibleTo($user->id));
             }
         }
 

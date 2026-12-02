@@ -76,13 +76,13 @@ class RevenueController extends BaseController
         $managers = ['Asset Manager', 'AssetManager', 'Sales Manager', 'Sales manager', 'SalesManager'];
 
         if (in_array($user->getRolesNameAttribute(), $managers)) {
-            $investors = Investor::where('admin_id', $userId)->pluck('id')->toArray();
+            $investors = Investor::visibleTo($userId)->pluck('id')->toArray();
 
-            $paginatedAssets = Asset::where('admin_id', auth()->user()->getAuthIdentifier())->whereHas('investors', function ($query) use ($investors) {
+            $paginatedAssets = Asset::visibleTo(auth()->user()->getAuthIdentifier())->whereHas('investors', function ($query) use ($investors) {
                 $query->whereIn('id', $investors);
             })->orderByDesc('id');
 
-            $allAssets = Asset::where('admin_id', auth()->user()->getAuthIdentifier())->whereHas('investors', function ($query) use ($investors) {
+            $allAssets = Asset::visibleTo(auth()->user()->getAuthIdentifier())->whereHas('investors', function ($query) use ($investors) {
                 $query->whereIn('id', $investors);
             });
         } else {
@@ -771,25 +771,25 @@ class RevenueController extends BaseController
                     ->orderBy('project_name')
                     ->get();
             } else {
-                $this->baseData['investors'] = Investor::where('admin_id', auth()->user()->getAuthIdentifier())
+                $this->baseData['investors'] = Investor::visibleTo(auth()->user()->getAuthIdentifier())
                     ->orderBy('name')
                     ->orderBy('surname')
                     ->get();
                 $this->baseData['managers'] = [];
 
-                $this->baseData['types'] = Asset::where('admin_id', auth()->user()->getAuthIdentifier())
+                $this->baseData['types'] = Asset::visibleTo(auth()->user()->getAuthIdentifier())
                     ->select('type', DB::raw('MAX(id) as max_id'))
                     ->groupBy('type')
                     ->orderBy('type')
                     ->get();
 
-                $this->baseData['statuses'] = Asset::where('admin_id', auth()->user()->getAuthIdentifier())
+                $this->baseData['statuses'] = Asset::visibleTo(auth()->user()->getAuthIdentifier())
                     ->select('asset_status', DB::raw('MAX(id) as max_id'))
                     ->groupBy('asset_status')
                     ->orderBy('asset_status')
                     ->get();
 
-                $this->baseData['assets'] = Asset::where('admin_id', auth()->user()->getAuthIdentifier())
+                $this->baseData['assets'] = Asset::visibleTo(auth()->user()->getAuthIdentifier())
                     ->select('project_name', DB::raw('MAX(id) as max_id'))
                     ->groupBy('project_name')
                     ->orderBy('project_name')
@@ -850,7 +850,7 @@ class RevenueController extends BaseController
                 ->orderBy('project_name')
                 ->get();
         } else {
-            $this->baseData['assets'] = Asset::where('admin_id', auth()->user()->getAuthIdentifier())
+            $this->baseData['assets'] = Asset::visibleTo(auth()->user()->getAuthIdentifier())
                 ->select('project_name', 'sale_status', DB::raw('MAX(id) as max_id'))
                 ->groupBy('project_name', 'sale_status')
                 ->orderBy('project_name')

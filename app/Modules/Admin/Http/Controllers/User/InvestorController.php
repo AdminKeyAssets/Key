@@ -71,7 +71,7 @@ class InvestorController extends BaseController
     {
         $query = Investor::query();
         if (auth()->user()->getRolesNameAttribute() != 'administrator') {
-            $query->where('admin_id', auth()->user()->getAuthIdentifier());
+            $query->visibleTo(auth()->user()->getAuthIdentifier());
         }
 
         // Handle the archive filter
@@ -430,9 +430,9 @@ class InvestorController extends BaseController
             $this->baseData['investors'] = Investor::orderBy('full_name')
                 ->get();
         } else {
-            $this->baseData['countries'] = Investor::where('admin_id', auth()->user()->getAuthIdentifier())
+            $this->baseData['countries'] = Investor::visibleTo(auth()->user()->getAuthIdentifier())
                 ->distinct()->orderBy('citizenship')->pluck('citizenship');
-            $this->baseData['investors'] = Investor::where('admin_id', auth()->user()->getAuthIdentifier())
+            $this->baseData['investors'] = Investor::visibleTo(auth()->user()->getAuthIdentifier())
                 ->orderBy('full_name')
                 ->get();
         }
