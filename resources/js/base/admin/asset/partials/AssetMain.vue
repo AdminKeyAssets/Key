@@ -19,7 +19,7 @@
                         </el-tab-pane>
                         <el-tab-pane label="Agreement Details" name="4">
                             <AgreementDetails
-                                :form="form" :loading="loading" :currencies="currencies" :agreement-statuses="agreementStatuses" :ownership-statuses="ownershipStatuses" :numbers="numbers" @update-form="updateForm"/>
+                                :form="form" :loading="loading" :currencies="currencies" :agreement-statuses="agreementStatuses" :ownership-statuses="ownershipStatuses" :numbers="installmentPeriods" @update-form="updateForm"/>
                         </el-tab-pane>
                         <el-tab-pane label="Renovation Agreement Details" name="5">
                             <RenovationAgreementDetails
@@ -98,6 +98,7 @@ export default {
             },
             activeNames: '1',
             numbers: this.getNumbersInRange(2, 120),
+            installmentPeriods: this.getNumbersInRange(2, 144),
         }
     },
     updated() {
