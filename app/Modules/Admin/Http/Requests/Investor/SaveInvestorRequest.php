@@ -46,7 +46,7 @@ class SaveInvestorRequest extends FormRequest
         return [
 //            'name'  => 'required',
             'full_name'  => 'required',
-            'email' => ['required', !empty($this->request->all()['id']) ? Rule::unique('investors', 'pid')->ignore($this->request->all()['id']) : 'unique:investors,email', 'email'],
+            'email' => ['required', !empty($this->request->all()['id']) ? Rule::unique('investors', 'email')->ignore($this->request->all()['id']) : 'unique:investors,email', 'email'],
             'pid' => ['required', !empty($this->request->all()['id']) ? Rule::unique('investors', 'pid')->ignore($this->request->all()['id']) : 'unique:investors,pid'],
             'phone' => 'required',
             'prefix' => 'required',
