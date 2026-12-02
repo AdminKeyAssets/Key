@@ -94,32 +94,7 @@ class InvestorController extends BaseController
 
 
         if ($request->filled('assets')) {
-            $filter = $request->assets;
-            // always add the count select
-            $query->withCount('assets');
-
-            // 1) range “min-max” (e.g. “4-9”)
-            if (preg_match('/^(\d+)-(\d+)$/', $filter, $m)) {
-                $min = (int)$m[1];
-                $max = (int)$m[2];
-                $query->having('assets_count', '>=', $min)
-                    ->having('assets_count', '<=', $max);
-
-                // 2) open-ended “n-” (e.g. “5-”) → >= n
-            } elseif (preg_match('/^(\d+)-$/', $filter, $m)) {
-                $min = (int)$m[1];
-                $query->having('assets_count', '>=', $min);
-
-                // 3) exact integer “n”
-            } elseif (preg_match('/^\d+$/', $filter)) {
-                $exact = (int)$filter;
-                $query->having('assets_count', '=', $exact);
-
-                // (optional) you could also support “-n” for <= n:
-                // } elseif (preg_match('/^-(\d+)$/', $filter, $m)) {
-                //     $max = (int)$m[1];
-                //     $query->having('assets_count', '<=', $max);
-            }
+            $query->whereAssetCount($request->assets);
         }
 
 
@@ -249,7 +224,7 @@ class InvestorController extends BaseController
                 $query->where('name', 'like', '%asset%manager%');
             })->get();
         } catch (\Exception $ex) {
-            Log::error('Error during roles index page', ['message' => $ex->getMessage(), 'data' => $request->all()]);
+            Log::error('Error during roles index page', ['message' => $ex->getMessage(), 'data' => $request->except(['password', 'password_confirmation'])]);
             return ServiceResponse::jsonNotification($ex->getMessage(), $ex->getCode(), []);
         }
 
@@ -374,7 +349,7 @@ class InvestorController extends BaseController
             }
 
         } catch (\Exception $ex) {
-            Log::error('Error during investor save', ['message' => $ex->getMessage(), 'data' => $request->all()]);
+            Log::error('Error during investor save', ['message' => $ex->getMessage(), 'data' => $request->except(['password', 'password_confirmation'])]);
             return ServiceResponse::jsonNotification($ex->getMessage(), $ex->getCode(), []);
         }
 
@@ -402,7 +377,7 @@ class InvestorController extends BaseController
             $investor->delete();
 
         } catch (\Exception $ex) {
-            Log::error('Error during delete user', ['message' => $ex->getMessage(), 'data' => $request->all()]);
+            Log::error('Error during delete user', ['message' => $ex->getMessage(), 'data' => $request->except(['password', 'password_confirmation'])]);
             return ServiceResponse::jsonNotification($ex->getMessage(), $ex->getCode(), []);
         }
 

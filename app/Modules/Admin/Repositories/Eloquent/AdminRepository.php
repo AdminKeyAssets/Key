@@ -111,8 +111,8 @@ class AdminRepository extends BaseRepository implements IAdminRepository
                     if ($this->admin->profile_picture && Storage::disk('public')->exists($this->admin->profile_picture)) {
                         Storage::disk('public')->delete($this->admin->profile_picture);
                     }
+                    $data['profile_picture'] = null;
                 }
-                $this->admin->profile_picture = $profilePicture;
                 $this->admin->update($data);
 
             } else {

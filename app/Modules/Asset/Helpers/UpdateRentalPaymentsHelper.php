@@ -58,14 +58,21 @@ class UpdateRentalPaymentsHelper
 
     public function recalculateRentalPaymentsAfterDeletion(Asset $asset, RentalPaymentsHistory $paymentHistory)
     {
-        // Get the breakdown of applied payments from the history
+        $this->revertAppliedMonths($asset, $this->appliedMonths($asset, $paymentHistory, $paymentHistory->amount));
+
+        $paymentHistory->delete();
+    }
+
+    private function appliedMonths(Asset $asset, RentalPaymentsHistory $paymentHistory, $amount): array
+    {
         $appliedToMonths = json_decode($paymentHistory->applied_to_months, true);
 
-        // If applied_to_months is empty or null, calculate how the amount was likely applied
-        if (empty($appliedToMonths)) {
-            $appliedToMonths = $this->calculateAppliedMonthsForOldPayments($asset, $paymentHistory->amount);
-        }
+        // Older records have no breakdown, so estimate how the amount was applied
+        return empty($appliedToMonths) ? $this->calculateAppliedMonthsForOldPayments($asset, $amount) : $appliedToMonths;
+    }
 
+    private function revertAppliedMonths(Asset $asset, array $appliedToMonths): void
+    {
         // Process rentals in reverse order to restore the payments starting from the latest affected month
         foreach (array_reverse($appliedToMonths, true) as $monthNumber => $appliedAmount) {
             $rental = $asset->rentals()->where('number', $monthNumber)->first();
@@ -89,8 +96,6 @@ class UpdateRentalPaymentsHelper
                 $rental->save();
             }
         }
-
-        $paymentHistory->delete();
     }
 
 
@@ -132,32 +137,25 @@ class UpdateRentalPaymentsHelper
      */
     public function recalculateRentalPaymentsAfterEdit(Asset $asset, RentalPaymentsHistory $paymentHistory, $oldAmount, $newAmount, $startMonth = null)
     {
-        // Retrieve the original breakdown of payments from the payment history
-        $appliedToMonths = json_decode($paymentHistory->applied_to_months, true);
-
-        if (empty($appliedToMonths)) {
-            // Handle the case where old records do not have applied_to_months data
-            $appliedToMonths = $this->calculateAppliedMonthsForOldPayments($asset, $oldAmount);
-        }
+        $appliedToMonths = $this->appliedMonths($asset, $paymentHistory, $oldAmount);
 
         if ($newAmount > $oldAmount) {
             // Increase the amount (apply additional payment)
             $additionalAmount = $newAmount - $oldAmount;
             $newAppliedToMonths = $this->updateRentalPayments($asset, $additionalAmount, $paymentHistory, $startMonth);
 
-            // Merge the old and new allocations
-            $finalAppliedToMonths = array_merge($appliedToMonths, $newAppliedToMonths);
+            // Keys are month numbers, so add per month rather than array_merge (which renumbers them)
+            $finalAppliedToMonths = $appliedToMonths;
+            foreach ($newAppliedToMonths as $month => $applied) {
+                $finalAppliedToMonths[$month] = ($finalAppliedToMonths[$month] ?? 0) + $applied;
+            }
 
             // Update payment history with the new breakdown
             $paymentHistory->applied_to_months = json_encode($finalAppliedToMonths);
             $paymentHistory->amount = $newAmount;
             $paymentHistory->save();
         } else {
-            // Reduce amount from payments
-            $reduceAmount = $oldAmount - $newAmount;
-
-            // Revert based on the current applied amounts
-            $this->recalculateRentalPaymentsAfterDeletion($asset, $paymentHistory);
+            $this->revertAppliedMonths($asset, $appliedToMonths);
 
             // Apply the new reduced amount and save the updated breakdown
             $newAppliedToMonths = $this->updateRentalPayments($asset, $newAmount, $paymentHistory, $startMonth);

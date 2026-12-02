@@ -366,6 +366,7 @@
 
 <script>
 import ImageModal from "../../../../components/admin/ImageModal.vue";
+import { addMonthsNoOverflow } from "../../../../mixins/dates";
 import TenantDetails from "./TenantDetails.vue";
 import ManagerSelection from "./ManagerSelection.vue";
 import axios from "axios";
@@ -486,8 +487,7 @@ export default {
             const agreementDate = new Date(this.tenant.agreement_date);
             const rentals = [];
             for (let i = 0; i < term; i++) {
-                const pd = new Date(agreementDate);
-                pd.setMonth(pd.getMonth() + i);
+                const pd = addMonthsNoOverflow(agreementDate, i);
                 rentals.push({ number: i + 1, payment_date: this.formatDate(pd), amount: this.tenant.monthly_rent, status: "Pending" });
             }
             this.rentals = rentals;
@@ -505,8 +505,9 @@ export default {
             const area = parseFloat(this.form.area) || 0;
             const totalPrice = price * area;
             this.updatingTotalPrice = true;
-            this.$emit("update-form", { ...this.form, total_price: totalPrice });
-            this.$emit("update-form", { ...this.form, current_value: totalPrice });
+            const payload = { ...this.form, total_price: totalPrice };
+            if (!this.form.id) payload.current_value = totalPrice;
+            this.$emit("update-form", payload);
             this.updatingTotalPrice = false;
         },
         updateSqmPrice() {

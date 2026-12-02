@@ -297,7 +297,7 @@ class NewsController extends BaseController
             }
 
         } catch (\Exception $ex) {
-            Log::error('Error during news create data', ['message' => $ex->getMessage(), 'data' => $request->all()]);
+            Log::error('Error during news create data', ['message' => $ex->getMessage(), 'data' => $request->except(['password', 'password_confirmation'])]);
             return response()->json(ServiceResponse::error($ex->getMessage()));
         }
 
@@ -395,7 +395,7 @@ class NewsController extends BaseController
             ]));
 
         } catch (\Exception $ex) {
-            Log::error('Error during news save', ['message' => $ex->getMessage(), 'data' => $request->all()]);
+            Log::error('Error during news save', ['message' => $ex->getMessage(), 'data' => $request->except(['password', 'password_confirmation'])]);
             return response()->json(ServiceResponse::error($ex->getMessage()));
         }
     }
@@ -429,7 +429,7 @@ class NewsController extends BaseController
             return response()->json(ServiceResponse::success(['message' => $this->successDeleteText]));
 
         } catch (\Exception $ex) {
-            Log::error('Error during news delete', ['message' => $ex->getMessage(), 'data' => $request->all()]);
+            Log::error('Error during news delete', ['message' => $ex->getMessage(), 'data' => $request->except(['password', 'password_confirmation'])]);
             return response()->json(ServiceResponse::error($ex->getMessage()));
         }
     }
@@ -560,9 +560,10 @@ class NewsController extends BaseController
     {
         try {
             $this->baseData = [];
+            $developerId = request()->routeIs('developer.*') ? auth('developer')->id() : null;
 
             // Get available investors based on user role
-            $investors = $this->getAvailableInvestors();
+            $investors = $developerId ? $this->getDeveloperAvailableInvestors($developerId) : $this->getAvailableInvestors();
             $this->baseData['investors'] = $investors->map(function ($investor) {
                 return [
                     'id' => $investor->id,
@@ -573,7 +574,7 @@ class NewsController extends BaseController
             })->toArray();
 
             // Get available managers (only for admins)
-            if (Auth::user()->hasRole('administrator')) {
+            if (! $developerId && Auth::user()->hasRole('administrator')) {
                 $managers = Admin::where('id', '!=', Auth::id())->get(['id', 'name', 'surname', 'full_name']);
                 $this->baseData['managers'] = $managers->map(function ($manager) {
                     return [
@@ -805,7 +806,7 @@ class NewsController extends BaseController
             $this->baseData['developers'] = [];
 
         } catch (\Exception $ex) {
-            Log::error('Error during developer news create data', ['message' => $ex->getMessage(), 'data' => $request->all()]);
+            Log::error('Error during developer news create data', ['message' => $ex->getMessage(), 'data' => $request->except(['password', 'password_confirmation'])]);
             return response()->json(ServiceResponse::error($ex->getMessage()));
         }
 

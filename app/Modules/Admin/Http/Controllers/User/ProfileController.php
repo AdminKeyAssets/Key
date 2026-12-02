@@ -76,7 +76,7 @@ class ProfileController extends BaseController
             $this->baseData['routes'] = ProfileHelper::getRoutes();
             $this->baseData['user'] = \Auth::guard('admin')->user();
         } catch (\Exception $ex) {
-            Log::error('Error during user profile index page', ['message' => $ex->getMessage(), 'data' => $request->all()]);
+            Log::error('Error during user profile index page', ['message' => $ex->getMessage(), 'data' => $request->except(['password', 'password_confirmation'])]);
             return ServiceResponse::jsonNotification($ex->getMessage(), $ex->getCode(), []);
         }
 
@@ -94,7 +94,7 @@ class ProfileController extends BaseController
             $this->adminRepository->updateProfile($request, $user);
 
         } catch (\Exception $ex) {
-            Log::error('Error during user profile update', ['message' => $ex->getMessage(), 'data' => $request->all()]);
+            Log::error('Error during user profile update', ['message' => $ex->getMessage(), 'data' => $request->except(['password', 'password_confirmation'])]);
             return ServiceResponse::jsonNotification($ex->getMessage(), $ex->getCode(), []);
         }
 

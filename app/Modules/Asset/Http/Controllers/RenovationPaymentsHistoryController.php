@@ -2,6 +2,7 @@
 
 namespace App\Modules\Asset\Http\Controllers;
 
+use App\Modules\Asset\Http\Controllers\Concerns\LocksAsset;
 use App\Modules\Admin\Exports\PaymentHistoryExport;
 use App\Modules\Admin\Exports\PaymentScheduleExport;
 use App\Modules\Admin\Exports\RenovationPaymentScheduleExport;
@@ -30,6 +31,8 @@ use Exception;
 
 class RenovationPaymentsHistoryController extends BaseController
 {
+    use LocksAsset;
+
 
     /**
      * @var string
@@ -130,11 +133,12 @@ class RenovationPaymentsHistoryController extends BaseController
             ];
 
 //            $nextPayment = RenovationPayment::where('asset_id', $assetId)->where('status', 0)->orderByDesc('id')->first();
-            $this->baseData['nextPayment'] = strtotime(RenovationPayment::where('asset_id', $assetId)->where('status', 0)->first()->payment_date) < time() ?
+            $firstUnpaid = RenovationPayment::where('asset_id', $assetId)->where('status', 0)->first();
+            $this->baseData['nextPayment'] = ! $firstUnpaid ? 0 : (strtotime($firstUnpaid->payment_date) < time() ?
                 RenovationPayment::where('asset_id', $assetId)
                     ->where('status', 0)
-                    ->where('payment_date', '<', date('Y/m/d')) // Using Laravel's helper for current date/time
-                    ->sum('left_amount') : RenovationPayment::where('asset_id', $assetId)->where('status', 0)->first()->left_amount;
+                    ->where('payment_date', '<', date('Y/m/d'))
+                    ->sum('left_amount') : $firstUnpaid->left_amount);
 
 
 
@@ -158,6 +162,11 @@ class RenovationPaymentsHistoryController extends BaseController
      * @return JsonResponse
      */
     public function store(PaymentRequest $request, $assetId)
+    {
+        return $this->withAssetLock($assetId, fn () => $this->savePayment($request, $assetId));
+    }
+
+    private function savePayment(PaymentRequest $request, $assetId)
     {
 
         $totalScheduledPayments = RenovationPayment::where('asset_id', $assetId)->sum('amount');
@@ -367,6 +376,11 @@ class RenovationPaymentsHistoryController extends BaseController
      * @return JsonResponse
      */
     public function destroy(Request $request)
+    {
+        return $this->withAssetLock($request->route('asset'), fn () => $this->deletePayment($request));
+    }
+
+    private function deletePayment(Request $request)
     {
         try {
             $paymentHistory = RenovationPaymentsHistory::where('asset_id', $request->route('asset'))->findOrFail($request->get('id'));

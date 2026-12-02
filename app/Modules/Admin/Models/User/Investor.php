@@ -103,6 +103,26 @@ class Investor  extends Authenticatable
         }
     }
 
+    /**
+     * Filter by number of assets: "n", "min-max" or "n-" (n or more).
+     */
+    public function scopeWhereAssetCount(Builder $query, string $filter): Builder
+    {
+        $query->withCount('assets');
+
+        if (preg_match('/^(\d+)-(\d+)$/', $filter, $m)) {
+            return $query->having('assets_count', '>=', (int) $m[1])->having('assets_count', '<=', (int) $m[2]);
+        }
+        if (preg_match('/^(\d+)-$/', $filter, $m)) {
+            return $query->having('assets_count', '>=', (int) $m[1]);
+        }
+        if (preg_match('/^\d+$/', $filter)) {
+            return $query->having('assets_count', '=', (int) $filter);
+        }
+
+        return $query;
+    }
+
     public function scopeVisibleTo(Builder $query, int $adminId): Builder
     {
         return $query->where(fn (Builder $q) => $q

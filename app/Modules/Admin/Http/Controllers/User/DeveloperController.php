@@ -132,7 +132,7 @@ class DeveloperController extends BaseController
                 ->pluck('project_name')
                 ->toArray();
         } catch (\Exception $ex) {
-            Log::error('Error during developer create data', ['message' => $ex->getMessage(), 'data' => $request->all()]);
+            Log::error('Error during developer create data', ['message' => $ex->getMessage(), 'data' => $request->except(['password', 'password_confirmation'])]);
             return ServiceResponse::jsonNotification($ex->getMessage(), $ex->getCode(), []);
         }
 
@@ -276,7 +276,7 @@ class DeveloperController extends BaseController
             }
 
         } catch (\Exception $ex) {
-            Log::error('Error during developer save', ['message' => $ex->getMessage(), 'data' => $request->all()]);
+            Log::error('Error during developer save', ['message' => $ex->getMessage(), 'data' => $request->except(['password', 'password_confirmation'])]);
             return ServiceResponse::jsonNotification($ex->getMessage(), $ex->getCode(), []);
         }
 
@@ -316,7 +316,7 @@ class DeveloperController extends BaseController
             $developer->delete();
 
         } catch (\Exception $ex) {
-            Log::error('Error during delete developer', ['message' => $ex->getMessage(), 'data' => $request->all()]);
+            Log::error('Error during delete developer', ['message' => $ex->getMessage(), 'data' => $request->except(['password', 'password_confirmation'])]);
             return ServiceResponse::jsonNotification($ex->getMessage(), $ex->getCode(), []);
         }
 

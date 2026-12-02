@@ -185,22 +185,22 @@
                         @foreach($allData as $item)
                             <tr>
                                 <td>
-                                    <a href="{{route($moduleKey . '.details', [ $item->id ])}}">{!! $item->project_name !!}</a>
+                                    <a href="{{route($moduleKey . '.details', [ $item->id ])}}">{{ $item->project_name }}</a>
                                 </td>
                                 <td>
                                     @if($item->icon && !is_null($item->icon) && $item->icon !== 'null')
-                                        <image-modal thumbnail="{!! $item->icon !!}"
-                                                     image-path="{!! $item->icon !!}"
+                                        <image-modal thumbnail="{{ $item->icon }}"
+                                                     image-path="{{ $item->icon }}"
                                                      :rounded="true"
                                                      :width="{{50}}"
                                                      :height="{{50}}"></image-modal>
                                     @endif
                                 </td>
-                                <td>{!! $item->city !!}</td>
+                                <td>{{ $item->city }}</td>
                                 @if(!$hideInvestorColumn)
                                 <td>
                                     @foreach($item->investors as $investor)
-                                        {!! $investor->name !!} {!! $investor->surname !!}
+                                        {{ $investor->name }} {{ $investor->surname }}
                                         @if(!$loop->last)
                                             /<br>
                                         @endif
@@ -208,32 +208,32 @@
                                 </td>
                                 @endif
                                 <td>
-                                    {!! $item->agreement_date !!}
+                                    {{ $item->agreement_date }}
                                 </td>
                                 @if(!$hideTypeColumn)
                                 <td>
                                     @if($item->block && $item->block !== 'null')
-                                        Block {!! $item->block !!} -
+                                        Block {{ $item->block }} -
                                     @endif
-                                    {!! $item->type !!}
+                                    {{ $item->type }}
                                     @if($item->flat_number)
-                                        N{!! $item->flat_number !!} -
+                                        N{{ $item->flat_number }} -
                                     @endif
                                     @if($item->area)
-                                        {!! $item->area !!} sq.m
+                                        {{ $item->area }} sq.m
                                     @endif
                                 </td>
                                 @endif
                                 @if(!$hidePurchasePriceColumn)
-                                <td>{!! number_format($item->total_price) !!}$</td>
+                                <td>{{ number_format($item->total_price) }}$</td>
                                 @endif
                                 @if(!$hidePaidColumn)
                                 <td>
-                                    {!! $item->paid_formatted !!}
+                                    {{ $item->paid_formatted }}
                                 </td>
                                 @endif
                                 @if(!$hideAgreementStatusColumn)
-                                <td>{!! $item->agreement_status !!}</td>
+                                <td>{{ $item->agreement_status }}</td>
                                 @endif
                                 @if(!$hideNextInstallmentColumn)
                                 <td>
@@ -282,13 +282,13 @@
                                 </td>
                                 @endif
                                 @if(!$hideCurrentValueColumn)
-                                <td>{!! number_format($item->current_value) !!}$</td>
+                                <td>{{ number_format($item->current_value) }}$</td>
                                 @endif
                                 @if(!$hideCapitalGainColumn)
-                                <td>{!! number_format($item->current_value - $item->total_price) !!}$</td>
+                                <td>{{ number_format($item->current_value - $item->total_price) }}$</td>
                                 @endif
                                 @if(!$hideManagerColumn)
-                                <td>{!! $item->investors->first()->admin->name ?? '' !!} {!! $item->investors->first()->admin->surname ?? '' !!}</td>
+                                <td>{{ $item->investors->first()->admin->name ?? '' }} {{ $item->investors->first()->admin->surname ?? '' }}</td>
                                 @endif
                                 <td class="text-center">
                                     <developer-access-component

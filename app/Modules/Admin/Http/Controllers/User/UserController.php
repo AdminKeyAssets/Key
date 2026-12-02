@@ -130,7 +130,7 @@ class UserController extends BaseController
             $this->baseData['routes'] = UserHelper::getRoutes();
             $this->baseData['prefixes'] = Country::groupBy('prefix')->get('prefix');
         } catch (\Exception $ex) {
-            Log::error('Error during roles index page', ['message' => $ex->getMessage(), 'data' => $request->all()]);
+            Log::error('Error during roles index page', ['message' => $ex->getMessage(), 'data' => $request->except(['password', 'password_confirmation'])]);
             return ServiceResponse::jsonNotification($ex->getMessage(), $ex->getCode(), []);
         }
         return ServiceResponse::jsonNotification(__('Filter role successfully'), 200, $this->baseData);
@@ -145,7 +145,7 @@ class UserController extends BaseController
         try {
             $user = $this->adminRepository->saveData($request);
         } catch (\Exception $ex) {
-            Log::error('Error during roles index page', ['message' => $ex->getMessage(), 'data' => $request->all()]);
+            Log::error('Error during roles index page', ['message' => $ex->getMessage(), 'data' => $request->except(['password', 'password_confirmation'])]);
             return ServiceResponse::jsonNotification($ex->getMessage(), $ex->getCode(), []);
         }
         return ServiceResponse::jsonNotification($this->baseData['trans_text']['save_successfully'], 200, $this->baseData);
@@ -172,7 +172,7 @@ class UserController extends BaseController
             $admin->delete();
 
         } catch (\Exception $ex) {
-            Log::error('Error during delete user', ['message' => $ex->getMessage(), 'data' => $request->all()]);
+            Log::error('Error during delete user', ['message' => $ex->getMessage(), 'data' => $request->except(['password', 'password_confirmation'])]);
             return ServiceResponse::jsonNotification($ex->getMessage(), $ex->getCode(), []);
         }
         return ServiceResponse::jsonNotification($this->baseData['trans_text']['delete_successfully'], 200, $this->baseData);

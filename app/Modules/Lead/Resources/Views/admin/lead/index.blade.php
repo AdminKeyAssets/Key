@@ -78,16 +78,16 @@
                             <tr>
                                 <td>
                                     <a href="{{route($moduleKey . '.view', [ $item->id ])}}">
-                                        {!! $item->name !!}
+                                        {{ $item->name }}
                                     </a>
                                 </td>
                                 <td>
                                     <a href="{{route($moduleKey . '.view', [ $item->id ])}}">
-                                        {!! $item->surname !!}
+                                        {{ $item->surname }}
                                     </a>
                                 </td>
-                                <td>{!! $item->email !!}</td>
-                                <td>{!! $item->prefix !!}{!! $item->phone !!}</td>
+                                <td>{{ $item->email }}</td>
+                                <td>{{ $item->prefix }}{{ $item->phone }}</td>
                                 @if(auth()->user()->getRolesNameAttribute() == 'administrator')
                                     <td>
                                         <update-lead-manager
@@ -98,12 +98,12 @@
                                 @endif
                                 <td>
                                     <update-lead-status
-                                        :lead-id="{!! $item->id !!}"
+                                        :lead-id="{{ $item->id }}"
                                         status="{{ $item->status }}">
                                     </update-lead-status>
                                 </td>
-                                <td>{!! $item->created_at->toDateString() !!}</td>
-                                <td>{!! $item->marketing_channel !!}</td>
+                                <td>{{ $item->created_at->toDateString() }}</td>
+                                <td>{{ $item->marketing_channel }}</td>
 
                                 <td class="text-center">
                                     @can(getPermissionKey($moduleKey, 'view', true))

@@ -241,22 +241,22 @@
                             >
                                 <td>
                                     @if(Auth::guard('investor')->check() || Auth::guard('developer')->check())
-                                        <a href="{{route($moduleKey . '.details', [ $item->id ])}}">{!! $item->project_name !!}</a>
+                                        <a href="{{route($moduleKey . '.details', [ $item->id ])}}">{{ $item->project_name }}</a>
 
                                     @else
-                                        <a href="{{route($moduleKey . '.view', [ $item->id ])}}">{!! $item->project_name !!}</a>
+                                        <a href="{{route($moduleKey . '.view', [ $item->id ])}}">{{ $item->project_name }}</a>
                                     @endif
                                 </td>
                                 <td>
                                     @if($item->icon && !is_null($item->icon) && $item->icon !== 'null')
-                                        <image-modal thumbnail="{!! $item->icon !!}"
-                                                     image-path="{!! $item->icon !!}"
+                                        <image-modal thumbnail="{{ $item->icon }}"
+                                                     image-path="{{ $item->icon }}"
                                                      :rounded="true"
                                                      :width="{{50}}"
                                                      :height="{{50}}"></image-modal>
                                     @endif
                                 </td>
-                                <td>{!! $item->city !!}</td>
+                                <td>{{ $item->city }}</td>
                                 @if(!$hideInvestorColumn)
                                 <td>
                                     @php
@@ -271,7 +271,7 @@
                                     @endphp
 
                                     @foreach($displayInvestors as $investor)
-                                        {!! $investor->name !!} {!! $investor->surname !!}
+                                        {{ $investor->name }} {{ $investor->surname }}
                                         @if(!$loop->last)
                                             /<br>
                                         @endif
@@ -281,22 +281,22 @@
                                 @if(!$hideTypeColumn)
                                 <td>
                                     @if($item->block && $item->block !== 'null')
-                                        Block {!! $item->block !!} -
+                                        Block {{ $item->block }} -
                                     @endif
-                                    {!! $item->type !!}
+                                    {{ $item->type }}
                                     @if($item->flat_number)
-                                        N{!! $item->flat_number !!} -
+                                        N{{ $item->flat_number }} -
                                     @endif
                                     @if($item->area)
-                                        {!! $item->area !!} sq.m
+                                        {{ $item->area }} sq.m
                                     @endif
                                 </td>
                                 @endif
                                 @if(!$hideAgreementStatusColumn)
-                                <td>{!! $item->agreement_status !!}</td>
+                                <td>{{ $item->agreement_status }}</td>
                                 @endif
                                 @if(!$hideOwnershipStatusColumn)
-                                <td>{!! $item->ownership_status !!}</td>
+                                <td>{{ $item->ownership_status }}</td>
                                 @endif
                                 @if(!$hideNextInstallmentColumn)
                                 <td>

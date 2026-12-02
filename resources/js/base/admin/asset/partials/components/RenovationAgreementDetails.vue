@@ -121,6 +121,7 @@
 
 <script>
 import { Notification } from 'element-ui';
+import { addMonthsNoOverflow } from "../../../../mixins/dates";
 export default {
     props: ['form', 'loading', 'currencies', 'agreementStatuses', 'numbers'],
     data() {
@@ -158,8 +159,7 @@ export default {
             const amountPerPeriod = (totalAmount / period).toFixed(2);
             const payments = [];
             for (let i = 0; i < period; i++) {
-                let paymentDate = new Date(firstPaymentDate);
-                paymentDate.setMonth(paymentDate.getMonth() + i);
+                let paymentDate = addMonthsNoOverflow(firstPaymentDate, i);
 
                 payments.push({
                     number: i + 1,

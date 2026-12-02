@@ -65,13 +65,13 @@
                             <tr>
                                 <td>
                                     <a href="{{ route('admin.investor.view', $item->id) }}">
-                                        {!! $item->full_name !!}
+                                        {{ $item->full_name }}
                                     </a>
                                 </td>
                                 <td>
                                     @if($item->profile_picture && !is_null($item->profile_picture) && $item->profile_picture !== 'null')
-                                        <image-modal thumbnail="{!! $item->profile_picture !!}"
-                                                     image-path="{!! $item->profile_picture !!}"
+                                        <image-modal thumbnail="{{ $item->profile_picture }}"
+                                                     image-path="{{ $item->profile_picture }}"
                                                      :rounded="true"
                                                      :width="{{50}}"
                                                      :height="{{50}}"></image-modal>
@@ -79,10 +79,10 @@
                                         <img src="{{ config('admin.user_avatar') }}" alt="avatar">
                                     @endif
                                 </td>
-                                <td>{!! $item->citizenship !!}</td>
-                                <td>{!! $item->email !!}</td>
-                                <td>{!! $item->prefix !!}{!! $item->phone !!}</td>
-                                <td>{!! count($item->assets) !!}</td>
+                                <td>{{ $item->citizenship }}</td>
+                                <td>{{ $item->email }}</td>
+                                <td>{{ $item->prefix }}{{ $item->phone }}</td>
+                                <td>{{ count($item->assets) }}</td>
                                 @if(auth()->user()->getRolesNameAttribute() == 'administrator')
                                     <td>
                                         <update-investor-manager
@@ -91,7 +91,7 @@
                                         </update-investor-manager>
                                     </td>
                                 @endif
-                                <td>{!! $item->created_at->toDateString() !!}</td>
+                                <td>{{ $item->created_at->toDateString() }}</td>
                                 <td class="text-center">
                                     @can(getPermissionKey($moduleKey, 'view', true))
                                         @include('admin::includes.actions.view',['route' => route($baseRouteName . 'view',  [$item->id, ])])

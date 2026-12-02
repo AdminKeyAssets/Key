@@ -86,7 +86,7 @@ class InvestorProfileController extends BaseController
             $this->baseData['prefixes'] = Country::groupBy('prefix')->get('prefix');
 
         } catch (\Exception $ex) {
-            Log::error('Error during user profile index page', ['message' => $ex->getMessage(), 'data' => $request->all()]);
+            Log::error('Error during user profile index page', ['message' => $ex->getMessage(), 'data' => $request->except(['password', 'password_confirmation'])]);
             return ServiceResponse::jsonNotification($ex->getMessage(), $ex->getCode(), []);
         }
 
@@ -136,7 +136,7 @@ class InvestorProfileController extends BaseController
             Investor::where('id', $user->getAuthIdentifier())->update($investorData);
 
         } catch (\Exception $ex) {
-            Log::error('Error during user profile update', ['message' => $ex->getMessage(), 'data' => $request->all()]);
+            Log::error('Error during user profile update', ['message' => $ex->getMessage(), 'data' => $request->except(['password', 'password_confirmation'])]);
             return ServiceResponse::jsonNotification($ex->getMessage(), $ex->getCode(), []);
         }
 

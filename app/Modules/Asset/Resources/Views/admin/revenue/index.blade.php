@@ -54,15 +54,15 @@
                                 <th> Investor</th>
                             @endif
                             <th> Purchase Date</th>
-                            <th> Purchase Price <br>({!! number_format($totals['total_purchase_price']) !!}$)</th>
-                            <th class="paid-col"> Paid <br>({!! number_format($totals['total_paid'])  !!}$)</th>
-                            <th> Renovation <br>({!! number_format($totals['total_renovation_price']) !!}$)</th>
-                            <th> Other Investment <br>({!! number_format($totals['other_investment']) !!}$)</th>
-                            <th> Total Investment <br>({!! number_format($totals['total_investment']) !!}$)</th>
-                            <th> Current Value <br>({!! number_format($totals['total_current_value']) !!}$)</th>
-                            <th> Capital Gain <br>({!! number_format($totals['total_capital_gain']) !!}$)</th>
-                            <th> Rent <br>({!! number_format($totals['total_rent'])  !!}$)</th>
-                            <th> Net Cash Balance <br>({!! number_format($totals['total_net_cash_balance'])  !!}$)</th>
+                            <th> Purchase Price <br>({{ number_format($totals['total_purchase_price']) }}$)</th>
+                            <th class="paid-col"> Paid <br>({{ number_format($totals['total_paid']) }}$)</th>
+                            <th> Renovation <br>({{ number_format($totals['total_renovation_price']) }}$)</th>
+                            <th> Other Investment <br>({{ number_format($totals['other_investment']) }}$)</th>
+                            <th> Total Investment <br>({{ number_format($totals['total_investment']) }}$)</th>
+                            <th> Current Value <br>({{ number_format($totals['total_current_value']) }}$)</th>
+                            <th> Capital Gain <br>({{ number_format($totals['total_capital_gain']) }}$)</th>
+                            <th> Rent <br>({{ number_format($totals['total_rent']) }}$)</th>
+                            <th> Net Cash Balance <br>({{ number_format($totals['total_net_cash_balance']) }}$)</th>
                         </tr>
                         </thead>
                         <tbody>
@@ -70,15 +70,15 @@
                             <tr>
                                 <td>
                                     @if(Auth::guard('investor')->check())
-                                        <a href="{{route('asset.revenue.details', [ $item->id ])}}">{!! $item->project_name !!}</a>
+                                        <a href="{{route('asset.revenue.details', [ $item->id ])}}">{{ $item->project_name }}</a>
                                     @else
-                                        <a href="{{route('asset.revenue.view', [ $item->id ])}}">{!! $item->project_name !!}</a>
+                                        <a href="{{route('asset.revenue.view', [ $item->id ])}}">{{ $item->project_name }}</a>
                                     @endif
                                 </td>
                                 <td>
                                     @if($item->icon && !is_null($item->icon) && $item->icon !== 'null')
-                                        <image-modal thumbnail="{!! $item->icon !!}"
-                                                     image-path="{!! $item->icon !!}"
+                                        <image-modal thumbnail="{{ $item->icon }}"
+                                                     image-path="{{ $item->icon }}"
                                                      :rounded="true"
                                                      :width="{{50}}"
                                                      :height="{{50}}"></image-modal>
@@ -87,30 +87,30 @@
                                 @if(Auth::guard('admin')->check())
                                     <td>
                                         @foreach($item->investors as $investor)
-                                            {!! $investor->name !!} {!! $investor->surname !!}
+                                            {{ $investor->name }} {{ $investor->surname }}
                                             @if(!$loop->last)
                                                 /<br>
                                             @endif
                                         @endforeach
                                     </td>
                                 @endif
-                                <td>{!! $item->agreement_date !!}</td>
-                                <td>{!! number_format($item->total_price,0,".",",") !!}$</td>
-                                <td class="paid-col">{!! number_format($item->paid,0,".",",") !!}$
+                                <td>{{ $item->agreement_date }}</td>
+                                <td>{{ number_format($item->total_price,0,".",",") }}$</td>
+                                <td class="paid-col">{{ number_format($item->paid,0,".",",") }}$
                                     - {{ $item->total_price > 0 ? (fmod(($item->paid/$item->total_price)*100, 1) == 0 ? number_format(($item->paid/$item->total_price)*100, 0) : number_format(($item->paid/$item->total_price)*100, 2)) : '0' }}
                                     %
                                 </td>
-                                <td>{!! number_format($item->renovation,0,".",",") !!}$</td>
-                                <td>{!! number_format($item->other_investment,0,".",",") !!}$</td>
-                                <td>{!! number_format($item->total_investment,0,".",",") !!}$</td>
+                                <td>{{ number_format($item->renovation,0,".",",") }}$</td>
+                                <td>{{ number_format($item->other_investment,0,".",",") }}$</td>
+                                <td>{{ number_format($item->total_investment,0,".",",") }}$</td>
                                 @if($item->sale_status !== 'sold')
-                                    <td>{!! number_format($item->current_value,0,".",",") !!}$</td>
+                                    <td>{{ number_format($item->current_value,0,".",",") }}$</td>
                                 @else
-                                    <td>{!! number_format($item->sale_price,0,".",",") !!}$</td>
+                                    <td>{{ number_format($item->sale_price,0,".",",") }}$</td>
                                 @endif
-                                <td>{!! number_format($item->capital_gain,0,".",",") !!}$</td>
-                                <td>{!! number_format($item->rent,0,".",",") !!}$</td>
-                                <td>{!! number_format($item->net_cash_balance,0,".",",") !!}$</td>
+                                <td>{{ number_format($item->capital_gain,0,".",",") }}$</td>
+                                <td>{{ number_format($item->rent,0,".",",") }}$</td>
+                                <td>{{ number_format($item->net_cash_balance,0,".",",") }}$</td>
                             </tr>
                         @endforeach
                         </tbody>

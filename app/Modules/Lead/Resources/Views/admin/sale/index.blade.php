@@ -56,14 +56,14 @@
                             <th> Type</th>
                             <th> Size (sq/m)</th>
                             <th> Price</th>
-                            <th> Total Price ({!! number_format($allData->sum('total_price',0,".",",")) !!}$)</th>
+                            <th> Total Price ({{ number_format($allData->sum('total_price',0,".",",")) }}$)</th>
                             <th> Agreement Status</th>
                             <th> Agreement Date</th>
                             <th> Down Payment</th>
                             <th> Period</th>
                             <th> Marketing Channel</th>
                             @if(\Auth::user()->getRolesNameAttribute() == 'administrator')
-                                <th> Commission ({!! number_format($allData->sum('commission',0,".",",")) !!}$)</th>
+                                <th> Commission ({{ number_format($allData->sum('commission',0,".",",")) }}$)</th>
                             @endif
                             <th width="10%" class="text-center">@lang('Action')</th>
                         </tr>
@@ -74,10 +74,10 @@
 
                                 <td>
                                     <a href="{{route($moduleKey . '.view', [ $item->id ])}}">
-                                        {!! $item->project !!}
+                                        {{ $item->project }}
                                     </a>
                                 </td>
-                                <td>{!! $item->investor !!}</td>
+                                <td>{{ $item->investor }}</td>
                                 @if(auth()->user()->getRolesNameAttribute() == 'administrator')
                                     <td>
                                         <update-sale-manager
@@ -86,17 +86,17 @@
                                         </update-sale-manager>
                                     </td>
                                 @endif
-                                <td>{!! $item->type !!}</td>
-                                <td>{!! $item->size !!}</td>
-                                <td>{!! number_format($item->price,0,".",",") !!}$</td>
-                                <td>{!! number_format($item->total_price,0,".",",") !!}$</td>
-                                <td>{!! $item->agreement_status !!}</td>
-                                <td>{!! $item->agreement_date !!}</td>
-                                <td>{!! number_format($item->down_payment,0,".",",") !!}$</td>
-                                <td>{!! $item->period !!}</td>
-                                <td>{!! $item->marketing_channel !!}</td>
+                                <td>{{ $item->type }}</td>
+                                <td>{{ $item->size }}</td>
+                                <td>{{ number_format($item->price,0,".",",") }}$</td>
+                                <td>{{ number_format($item->total_price,0,".",",") }}$</td>
+                                <td>{{ $item->agreement_status }}</td>
+                                <td>{{ $item->agreement_date }}</td>
+                                <td>{{ number_format($item->down_payment,0,".",",") }}$</td>
+                                <td>{{ $item->period }}</td>
+                                <td>{{ $item->marketing_channel }}</td>
                                 @if(\Auth::user()->getRolesNameAttribute() == 'administrator')
-                                    <td>{!! number_format($item->commission,0,".",",") !!}$</td>
+                                    <td>{{ number_format($item->commission,0,".",",") }}$</td>
                                 @endif
                                 <td class="text-center">
                                     @can(getPermissionKey($moduleKey, 'view', true))

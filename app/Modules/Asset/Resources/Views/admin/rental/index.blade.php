@@ -39,9 +39,9 @@
                         <tbody>
                         @foreach($allData as $item)
                             <tr>
-                                <td>{!! $item->date !!}</td>
+                                <td>{{ $item->date }}</td>
                                 <td>{{ $item->note }}</td>
-                                <td>{!! number_format($item->amount,2,".",",") !!}$</td>
+                                <td>{{ number_format($item->amount,2,".",",") }}$</td>
 
                                 <td class="text-center">
                                     @can(getPermissionKey($moduleKey, 'view', true))

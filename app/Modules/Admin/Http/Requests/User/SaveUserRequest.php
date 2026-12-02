@@ -2,6 +2,8 @@
 
 namespace App\Modules\Admin\Http\Requests\User;
 
+use App\Models\Role;
+use App\Modules\Admin\Models\User\Admin;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -14,7 +16,20 @@ class SaveUserRequest extends FormRequest
      */
     public function authorize()
     {
-        return true;
+        $admin = $this->user('admin');
+
+        if ($admin->hasRole('administrator')) {
+            return true;
+        }
+
+        $target = $this->input('id') ? Admin::find($this->input('id')) : null;
+        $grantedPermissions = Role::whereKey(array_filter((array) $this->input('roles')))
+            ->with('permissions')->get()
+            ->flatMap->permissions->pluck('id');
+
+        // Non-administrators may only hand out permissions they already hold
+        return ! $target?->hasRole('administrator')
+            && $grantedPermissions->diff($admin->getAllPermissions()->pluck('id'))->isEmpty();
     }
 
     /**
@@ -46,7 +61,7 @@ class SaveUserRequest extends FormRequest
         return [
 //            'name' => 'required',
             'full_name' => 'required',
-            'email' => ['required', !empty($this->request->all()['id']) ? Rule::unique('admins', 'pid')->ignore($this->request->all()['id']) : 'unique:admins,email', 'email'],
+            'email' => ['required', !empty($this->request->all()['id']) ? Rule::unique('admins', 'email')->ignore($this->request->all()['id']) : 'unique:admins,email', 'email'],
             'pid' => ['required', !empty($this->request->all()['id']) ? Rule::unique('admins', 'pid')->ignore($this->request->all()['id']) : 'unique:admins,pid'],
             'phone' => 'required',
             'prefix' => 'required',

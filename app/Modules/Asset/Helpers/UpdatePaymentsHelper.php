@@ -69,6 +69,10 @@ class UpdatePaymentsHelper
             }
             $payment->save();
         }
+
+        if ($asset->agreement_status === 'Complete' && $asset->payments()->where('status', 0)->exists()) {
+            $asset->update(['agreement_status' => 'Installments']);
+        }
     }
 
     public function recalculatePaymentsAfterEdit(Asset $asset, $oldAmount, $newAmount)

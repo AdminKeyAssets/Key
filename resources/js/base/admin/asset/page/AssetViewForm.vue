@@ -67,9 +67,7 @@
                                             <div
                                                 v-if="!form.delivery_date && !form.project_link && !form.project_description && form.location"
                                                 class="form-group map">
-                                                <div v-html="modifiedTextHeight">
-
-                                                </div>
+                                                <iframe v-if="mapSrc" :src="mapSrc" width="100%" height="300" style="border:0;" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
                                             </div>
                                         </el-col>
                                         <el-col class="project-gallery" :span="24" :md="8">
@@ -87,9 +85,7 @@
                                         <div
                                             v-if="(form.delivery_date || form.project_link || form.project_description) && form.location"
                                             class="form-group map">
-                                            <div v-html="modifiedText">
-
-                                            </div>
+                                            <iframe v-if="mapSrc" :src="mapSrc" width="100%" height="450" style="border:0;" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
                                         </div>
                                     </el-row>
                                 </el-card>
@@ -174,9 +170,7 @@
                                                     <label class="control-label" style="padding-left:15px;">Condition
                                                         Description:</label>
                                                     <div class="uppercase-medium"
-                                                         style="white-space: pre-line; padding-left: 15px"
-                                                         v-html="form.delivery_condition_description">
-                                                    </div>
+                                                         style="white-space: pre-line; padding-left: 15px">{{ form.delivery_condition_description }}</div>
                                                 </div>
                                             </el-col>
                                         </el-row>
@@ -1127,11 +1121,10 @@ export default {
             }
             return '';
         },
-        modifiedText() {
-            return this.replaceWidth(this.form.location);
-        },
-        modifiedTextHeight() {
-            return this.replaceWidthAndHeight(this.form.location);
+        mapSrc() {
+            const match = /src="([^"]+)"/.exec(this.form.location || '');
+            const src = match ? match[1].replace(/&amp;/g, '&') : '';
+            return src.startsWith('https://www.google.com/maps/embed') ? src : null;
         },
     },
     methods: {
@@ -1327,13 +1320,6 @@ export default {
             return path.split('/').pop();
         },
 
-        replaceWidth(text) {
-            return text.replace(/width="600"/g, 'width="100%"');
-        },
-        replaceWidthAndHeight(text) {
-            text = text.replace(/width="600"/g, 'width="100%"');
-            return text.replace(/height="450"/g, 'height="300"');
-        },
 
         getPaymentsScheduleSummary({columns, data}) {
             const sums = [];

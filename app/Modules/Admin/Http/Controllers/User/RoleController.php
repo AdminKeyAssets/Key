@@ -113,7 +113,7 @@ class RoleController extends BaseController
             $this->baseData['routes'] = RoleHelper::getRoutes();
 
         } catch (\Exception $ex) {
-            Log::error('Error during roles index page', ['message' => $ex->getMessage(), 'data' => $request->all()]);
+            Log::error('Error during roles index page', ['message' => $ex->getMessage(), 'data' => $request->except(['password', 'password_confirmation'])]);
             return ServiceResponse::jsonNotification($ex->getMessage(), $ex->getCode(), []);
         }
 
@@ -132,7 +132,7 @@ class RoleController extends BaseController
             $this->roleRepository->saveData($request);
 
         } catch (\Exception $ex) {
-            Log::error('Error during roles index page', ['message' => $ex->getMessage(), 'data' => $request->all()]);
+            Log::error('Error during roles index page', ['message' => $ex->getMessage(), 'data' => $request->except(['password', 'password_confirmation'])]);
             return ServiceResponse::jsonNotification($ex->getMessage(), $ex->getCode(), []);
         }
 
@@ -157,7 +157,7 @@ class RoleController extends BaseController
             $role->delete();
 
         } catch (\Exception $ex) {
-            Log::error('Error during delete role', ['message' => $ex->getMessage(), 'data' => $request->all()]);
+            Log::error('Error during delete role', ['message' => $ex->getMessage(), 'data' => $request->except(['password', 'password_confirmation'])]);
             return ServiceResponse::jsonNotification($ex->getMessage(), $ex->getCode(), []);
         }
 

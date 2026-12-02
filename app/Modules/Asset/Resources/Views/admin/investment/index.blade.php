@@ -40,10 +40,10 @@
                         <tbody>
                         @foreach($allData as $item)
                             <tr>
-                                <td>{!! $item->date !!}</td>
-                                <td>{!! $item->status !!}</td>
-                                <td>{!! number_format($item->amount,2,".",",") !!}$</td>
-                                <td>{!! $item->description !!}</td>
+                                <td>{{ $item->date }}</td>
+                                <td>{{ $item->status }}</td>
+                                <td>{{ number_format($item->amount,2,".",",") }}$</td>
+                                <td>{{ $item->description }}</td>
 
                                 <td class="text-center">
                                     @can(getPermissionKey($moduleKey, 'view', true))

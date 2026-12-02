@@ -33,9 +33,7 @@ class InvestorsExport implements FromCollection, WithHeadings, WithEvents
             $query->where('citizenship', '=', $this->filters['citizenship']);
         }
         if (!empty($this->filters['assets'])) {
-            $assetsCount = $this->filters['assets'];
-            $query->withCount('assets')
-                ->having('assets_count', '=', $assetsCount);
+            $query->whereAssetCount($this->filters['assets']);
         }
 
         if (!empty($this->filters['create_date'])) {

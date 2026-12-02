@@ -667,6 +667,11 @@ class AssetController extends BaseController
      */
     public function store(AssetRequest $request)
     {
+        return DB::transaction(fn () => $this->saveAsset($request));
+    }
+
+    private function saveAsset(AssetRequest $request)
+    {
         $path = $floorPlanPath = $flatPlanPath = $agreementPath = $ownershipCertificatePath = $renovationAgreementPath = null;
 
         if (isset($request->id)) {
@@ -985,19 +990,15 @@ class AssetController extends BaseController
                     ]);
                 }
 
-                if ($asset->rentalPaymentsHistories) {
-                    $activeTenant = Tenant::where('asset_id', $asset->id)->where('status', 1)->orderByDesc('id')->first();
-                    $totalPaid = 0;
-                    if ($activeTenant->id) {
-                        $totalPaid = $asset->rentalPaymentsHistories()->where('tenant_id', $activeTenant->id)->sum('amount');
-                    }
+                $activeTenant = Tenant::where('asset_id', $asset->id)->where('status', 1)->orderByDesc('id')->first();
+                if ($activeTenant) {
                     $paymentHistories = $asset->rentalPaymentsHistories()->where('tenant_id', $activeTenant->id)->get();
                     foreach ($paymentHistories as $paymentsHistory) {
                         $this->updateRentalPaymentsHelper->updateRentalPayments($asset, $paymentsHistory->amount, $paymentsHistory, $paymentsHistory->month ?? 1);
                     }
 
                 }
-            } else {
+            } elseif ($request->tenant) {
                 $firstPaymentDate = Carbon::parse($tenantData['agreement_date']);
                 $period = $tenantData['agreement_term'];
 
@@ -1005,18 +1006,14 @@ class AssetController extends BaseController
                     Rental::create([
                         'number' => $i,
                         'amount' => $tenantData['monthly_rent'],
-                        'payment_date' => $firstPaymentDate->copy()->addMonths($i),
+                        'payment_date' => $firstPaymentDate->copy()->addMonthsNoOverflow($i),
                         'left_amount' => $tenantData['monthly_rent'],
                         'asset_id' => $asset->id
                     ]);
                 }
 
-                if ($asset->rentalPaymentsHistories) {
-                    $activeTenant = Tenant::where('asset_id', $asset->id)->where('status', 1)->orderByDesc('id')->first();
-                    $totalPaid = 0;
-                    if ($activeTenant->id) {
-                        $totalPaid = $asset->rentalPaymentsHistories()->where('tenant_id', $activeTenant->id)->sum('amount');
-                    }
+                $activeTenant = Tenant::where('asset_id', $asset->id)->where('status', 1)->orderByDesc('id')->first();
+                if ($activeTenant) {
                     $paymentHistories = $asset->rentalPaymentsHistories()->where('tenant_id', $activeTenant->id)->get();
                     foreach ($paymentHistories as $paymentsHistory) {
                         $this->updateRentalPaymentsHelper->updateRentalPayments($asset, $paymentsHistory->amount, $paymentsHistory, $paymentsHistory->month ?? 1);
@@ -1405,7 +1402,7 @@ class AssetController extends BaseController
         $amountPerPeriod = round($totalAmount / $period, 2);
 
         for ($i = 0; $i < $period; $i++) {
-            $paymentDate = $firstPaymentDate->copy()->addMonths($i);
+            $paymentDate = $firstPaymentDate->copy()->addMonthsNoOverflow($i);
             $payments[] = [
                 'number' => $i + 1,
                 'date' => $paymentDate->format('Y/m/d'),

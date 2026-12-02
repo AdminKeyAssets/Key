@@ -2,6 +2,7 @@
 
 namespace App\Modules\Asset\Http\Controllers;
 
+use App\Modules\Asset\Http\Controllers\Concerns\LocksAsset;
 use App\Modules\Admin\Exports\DeptStatementExport;
 use App\Modules\Admin\Exports\PaymentHistoryExport;
 use App\Modules\Admin\Exports\PaymentScheduleExport;
@@ -29,6 +30,8 @@ use PDF;
 
 class PaymentsHistoryController extends BaseController
 {
+    use LocksAsset;
+
 
     /**
      * @var string
@@ -163,6 +166,11 @@ class PaymentsHistoryController extends BaseController
      * @return JsonResponse
      */
     public function store(PaymentRequest $request, $assetId)
+    {
+        return $this->withAssetLock($assetId, fn () => $this->savePayment($request, $assetId));
+    }
+
+    private function savePayment(PaymentRequest $request, $assetId)
     {
         // Calculate the total scheduled payment amount from the Payment model.
         $totalScheduledPayments = Payment::where('asset_id', $assetId)->sum('amount');
@@ -348,6 +356,11 @@ class PaymentsHistoryController extends BaseController
      * @return JsonResponse
      */
     public function destroy(Request $request, $assetId)
+    {
+        return $this->withAssetLock($assetId, fn () => $this->deletePayment($request, $assetId));
+    }
+
+    private function deletePayment(Request $request, $assetId)
     {
         try {
             $paymentHistory = PaymentsHistory::where('asset_id', $assetId)->findOrFail($request->get('id'));

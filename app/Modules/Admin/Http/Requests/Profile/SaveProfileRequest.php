@@ -3,6 +3,7 @@
 namespace App\Modules\Admin\Http\Requests\Profile;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class SaveProfileRequest extends FormRequest
 {
@@ -35,8 +36,17 @@ class SaveProfileRequest extends FormRequest
      */
     public function rules()
     {
+        if ($this->routeIs('investor.profile.save')) {
+            return [
+                'email' => ['required', 'email', Rule::unique('investors', 'email')->ignore(auth('investor')->id())],
+                'profile_picture' => $this->hasFile('profile_picture') ? ['image', 'max:5120'] : ['nullable', 'string'],
+                'password' => ['nullable'],
+            ];
+        }
+
         return [
-            'password'  => ['nullable'],
+            'email' => ['sometimes', 'required', 'email', Rule::unique('admins', 'email')->ignore(auth('admin')->id())],
+            'password' => ['nullable'],
         ];
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Modules\Asset\Http\Controllers;
 
+use App\Modules\Asset\Http\Controllers\Concerns\LocksAsset;
 use App\Modules\Admin\Exports\RentsPaymentsExport;
 use App\Modules\Admin\Exports\RentsScheduleExport;
 use App\Modules\Admin\Http\Controllers\BaseController;
@@ -28,6 +29,8 @@ use Exception;
 
 class RentalPaymentsHistoryController extends BaseController
 {
+    use LocksAsset;
+
 
     /**
      * @var string
@@ -121,11 +124,12 @@ class RentalPaymentsHistoryController extends BaseController
             $this->baseData['rentals'] = $rentalsToPay;
 //            $nextPayment = Rental::where('asset_id', $assetId)->where('status', 0)->orderByDesc('id')->first();
 
-            $this->baseData['nextPayment'] = strtotime(Rental::where('asset_id', $assetId)->where('status', 0)->first()->payment_date) < time() ?
+            $firstUnpaid = Rental::where('asset_id', $assetId)->where('status', 0)->first();
+            $this->baseData['nextPayment'] = ! $firstUnpaid ? 0 : (strtotime($firstUnpaid->payment_date) < time() ?
                 Rental::where('asset_id', $assetId)
                     ->where('status', 0)
                     ->where('payment_date', '<', date('Y/m/d'))
-                    ->sum('left_amount') : Rental::where('asset_id', $assetId)->where('status', 0)->first()->left_amount;
+                    ->sum('left_amount') : $firstUnpaid->left_amount);
 
             $existingPayments = RentalPaymentsHistory::where('asset_id', $assetId)->where('status', 1)->sum('amount');
             $totalRentals = Rental::where('asset_id', $assetId)->sum('amount');
@@ -147,6 +151,11 @@ class RentalPaymentsHistoryController extends BaseController
      * @return JsonResponse
      */
     public function store(LeaseRequest $request, $assetId)
+    {
+        return $this->withAssetLock($assetId, fn () => $this->savePayment($request, $assetId));
+    }
+
+    private function savePayment(LeaseRequest $request, $assetId)
     {
         $message = 'Payment Added successfully';
         // Calculate the total expected rental amount for the asset.
@@ -240,7 +249,7 @@ class RentalPaymentsHistoryController extends BaseController
             ]);
 
             $startMonth = $request->month ?? Rental::where('asset_id', $assetId)
-                ->where('status', 0)->first()->number;
+                ->where('status', 0)->first()?->number;
 
             $this->paymentsHelper->recalculateRentalPaymentsAfterEdit(
                 $paymentHistory->asset,
@@ -274,7 +283,7 @@ class RentalPaymentsHistoryController extends BaseController
             ]);
 
             $startMonth = $request->month ?? Rental::where('asset_id', $assetId)
-                ->where('status', 0)->first()->number;
+                ->where('status', 0)->first()?->number;
 
             $this->paymentsHelper->updateRentalPayments(
                 $paymentHistory->asset,
@@ -374,6 +383,11 @@ class RentalPaymentsHistoryController extends BaseController
      * @return JsonResponse
      */
     public function destroy(Request $request, $assetId)
+    {
+        return $this->withAssetLock($assetId, fn () => $this->deletePayment($request, $assetId));
+    }
+
+    private function deletePayment(Request $request, $assetId)
     {
         try {
             $paymentHistory = RentalPaymentsHistory::where('asset_id', $assetId)->findOrFail($request->get('id'));

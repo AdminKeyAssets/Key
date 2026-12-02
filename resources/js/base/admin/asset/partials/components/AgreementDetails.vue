@@ -248,6 +248,7 @@
 
 <script>
 import {Notification} from 'element-ui';
+import { addMonthsNoOverflow } from "../../../../mixins/dates";
 
 export default {
     name: 'AgreementFormComponent',
@@ -334,8 +335,7 @@ export default {
             const amountPer = (totalAmount / period).toFixed(2);
             const payments = [];
             for (let i = 0; i < period; i++) {
-                const dt = new Date(firstDate);
-                dt.setMonth(dt.getMonth() + i);
+                const dt = addMonthsNoOverflow(firstDate, i);
                 payments.push({number: i + 1, payment_date: this.formatDate(dt), amount: amountPer});
             }
             this.updateFinalPaymentAmount(payments);

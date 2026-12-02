@@ -38,7 +38,7 @@
                         <tbody>
                         @foreach($allData as $item)
                             <tr>
-                                <td>{!! $item->name !!}</td>
+                                <td>{{ $item->name }}</td>
 
                                 <td class="text-center">
                                     @can(getPermissionKey($moduleKey, 'update', true))
