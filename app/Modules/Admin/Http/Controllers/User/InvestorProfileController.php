@@ -2,6 +2,7 @@
 
 namespace App\Modules\Admin\Http\Controllers\User;
 
+use App\Utilities\PublicUploads;
 use App\Modules\Admin\Helper\ProfileHelper;
 use App\Modules\Admin\Helper\RoleHelper;
 use App\Modules\Admin\Helper\UserHelper;
@@ -104,18 +105,14 @@ class InvestorProfileController extends BaseController
             $profilePicture = null;
 
             if ($request->hasFile('profile_picture')) {
-                if ($user->profile_picture && Storage::disk('public')->exists($user->profile_picture)) {
-                    Storage::disk('public')->delete($user->profile_picture);
-                }
+                app(PublicUploads::class)->discard($user->profile_picture);
 
                 $profilePictureFile = $request->file('profile_picture');
                 $profilePicture = $profilePictureFile->store('uploads', 'public');
                 $profilePicture = Storage::url($profilePicture);
 
             } else if ($request->input('profile_picture') === null) {
-                if ($user->profile_picture && Storage::disk('public')->exists($user->profile_picture)) {
-                    Storage::disk('public')->delete($user->profile_picture);
-                }
+                app(PublicUploads::class)->discard($user->profile_picture);
             } else {
                 $profilePicture = $request->input('profile_picture');
             }

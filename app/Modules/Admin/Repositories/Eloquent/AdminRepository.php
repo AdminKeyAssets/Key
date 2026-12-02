@@ -3,6 +3,7 @@
 
 namespace App\Modules\Admin\Repositories\Eloquent;
 
+use App\Utilities\PublicUploads;
 use App\Modules\Admin\Models\User\Admin;
 use App\Modules\Admin\Repositories\Contracts\IAdminRepository;
 use App\Repositories\Eloquent\BaseRepository;
@@ -99,18 +100,14 @@ class AdminRepository extends BaseRepository implements IAdminRepository
                 $this->admin = $this->find($request->get('id'));
 
                 if ($request->hasFile('profile_picture')) {
-                    if ($this->admin->profile_picture && Storage::disk('public')->exists($this->admin->profile_picture)) {
-                        Storage::disk('public')->delete($this->admin->profile_picture);
-                    }
+                    app(PublicUploads::class)->discard($this->admin->profile_picture);
 
                     $profilePictureFile = $request->file('profile_picture');
                     $profilePicture = $profilePictureFile->store('uploads', 'public');
                     $data['profile_picture'] = Storage::url($profilePicture);
 
                 } else if ($request->input('profile_picture') === null) {
-                    if ($this->admin->profile_picture && Storage::disk('public')->exists($this->admin->profile_picture)) {
-                        Storage::disk('public')->delete($this->admin->profile_picture);
-                    }
+                    app(PublicUploads::class)->discard($this->admin->profile_picture);
                     $data['profile_picture'] = null;
                 }
                 $this->admin->update($data);

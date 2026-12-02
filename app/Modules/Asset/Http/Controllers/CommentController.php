@@ -2,6 +2,7 @@
 
 namespace App\Modules\Asset\Http\Controllers;
 
+use App\Utilities\PublicUploads;
 use App\Modules\Admin\Http\Controllers\BaseController;
 use App\Modules\Admin\Models\User\Admin;
 use App\Modules\Asset\Http\Requests\PaymentRequest;
@@ -58,7 +59,7 @@ class CommentController extends BaseController
         $path = null;
         if ($request->hasFile('attachment')) {
             $file = $request->file('attachment');
-            $originalFilename = time() . '_' . $file->getClientOriginalName();
+            $originalFilename = app(PublicUploads::class)->fileName($file);
             $path = $file->storeAs('uploads', $originalFilename, 'public');
         }
 
@@ -98,7 +99,7 @@ class CommentController extends BaseController
         $path = null;
         if ($request->hasFile('attachment')) {
             $file = $request->file('attachment');
-            $originalFilename = time() . '_' . $file->getClientOriginalName();
+            $originalFilename = app(PublicUploads::class)->fileName($file);
             $path = $file->storeAs('uploads', $originalFilename, 'public');
         }
 
@@ -138,7 +139,7 @@ class CommentController extends BaseController
         $path = null;
         if ($request->hasFile('attachment')) {
             $file = $request->file('attachment');
-            $originalFilename = time() . '_' . $file->getClientOriginalName();
+            $originalFilename = app(PublicUploads::class)->fileName($file);
             $path = $file->storeAs('uploads', $originalFilename, 'public');
         }
 

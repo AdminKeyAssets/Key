@@ -2,6 +2,7 @@
 
 namespace App\Modules\Admin\Http\Controllers\User;
 
+use App\Utilities\PublicUploads;
 use App\Modules\Admin\Http\Controllers\BaseController;
 use App\Modules\Admin\Http\Requests\Developer\SaveDeveloperRequest;
 use App\Modules\Admin\Models\DeveloperAgreement;
@@ -154,47 +155,35 @@ class DeveloperController extends BaseController
                 $developer = Developer::where('id', $request->id)->first();
 
                 if ($request->hasFile('logo')) {
-                    if ($developer->logo && Storage::disk('public')->exists($developer->logo)) {
-                        Storage::disk('public')->delete($developer->logo);
-                    }
+                    app(PublicUploads::class)->discard($developer->logo);
 
                     $logoFile = $request->file('logo');
                     $logo = $logoFile->store('uploads', 'public');
                     $logo = Storage::url($logo);
                 } else if ($request->input('logo') === null) {
-                    if ($developer->logo && Storage::disk('public')->exists($developer->logo)) {
-                        Storage::disk('public')->delete($developer->logo);
-                    }
+                    app(PublicUploads::class)->discard($developer->logo);
                 } else {
                     $logo = $request->input('logo');
                 }
 
                 if ($request->hasFile('stamp')) {
-                    if ($developer->stamp && Storage::disk('public')->exists($developer->stamp)) {
-                        Storage::disk('public')->delete($developer->stamp);
-                    }
+                    app(PublicUploads::class)->discard($developer->stamp);
                     $stampFile = $request->file('stamp');
                     $stamp = $stampFile->store('uploads', 'public');
                     $stamp = Storage::url($stamp);
                 } else if ($request->input('stamp') === null) {
-                    if ($developer->stamp && Storage::disk('public')->exists($developer->stamp)) {
-                        Storage::disk('public')->delete($developer->stamp);
-                    }
+                    app(PublicUploads::class)->discard($developer->stamp);
                 } else {
                     $stamp = $request->input('stamp');
                 }
 
                 if ($request->hasFile('signature')) {
-                    if ($developer->signature && Storage::disk('public')->exists($developer->signature)) {
-                        Storage::disk('public')->delete($developer->signature);
-                    }
+                    app(PublicUploads::class)->discard($developer->signature);
                     $signatureFile = $request->file('signature');
                     $signature = $signatureFile->store('uploads', 'public');
                     $signature = Storage::url($signature);
                 } else if ($request->input('signature') === null) {
-                    if ($developer->signature && Storage::disk('public')->exists($developer->signature)) {
-                        Storage::disk('public')->delete($developer->signature);
-                    }
+                    app(PublicUploads::class)->discard($developer->signature);
                 } else {
                     $signature = $request->input('signature');
                 }
@@ -248,7 +237,7 @@ class DeveloperController extends BaseController
 //dd($agreement);
                     if (isset($agreement['path']) && gettype($agreement['path']) == 'object') {
                         $agreementAttachmentFile = $agreement['path'];
-                        $originalFileName = time() . '_' . $agreementAttachmentFile->getClientOriginalName();
+                        $originalFileName = app(PublicUploads::class)->fileName($agreementAttachmentFile);
                         $agreementAttachmentPath = $agreementAttachmentFile->storeAs('uploads', $originalFileName, 'public');
                         $agreementAttachmentPath = Storage::url($agreementAttachmentPath);
                     } else {
@@ -297,21 +286,13 @@ class DeveloperController extends BaseController
             }
 
             // Delete associated files
-            if ($developer->logo && Storage::disk('public')->exists($developer->logo)) {
-                Storage::disk('public')->delete($developer->logo);
-            }
+            app(PublicUploads::class)->discard($developer->logo);
 
-            if ($developer->stamp && Storage::disk('public')->exists($developer->stamp)) {
-                Storage::disk('public')->delete($developer->stamp);
-            }
+            app(PublicUploads::class)->discard($developer->stamp);
 
-            if ($developer->signature && Storage::disk('public')->exists($developer->signature)) {
-                Storage::disk('public')->delete($developer->signature);
-            }
+            app(PublicUploads::class)->discard($developer->signature);
 
-            if ($developer->service_agreement && Storage::disk('public')->exists($developer->service_agreement)) {
-                Storage::disk('public')->delete($developer->service_agreement);
-            }
+            app(PublicUploads::class)->discard($developer->service_agreement);
 
             $developer->delete();
 

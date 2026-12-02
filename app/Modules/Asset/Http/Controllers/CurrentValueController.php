@@ -2,6 +2,7 @@
 
 namespace App\Modules\Asset\Http\Controllers;
 
+use App\Utilities\PublicUploads;
 use App\Modules\Admin\Http\Controllers\BaseController;
 use App\Modules\Admin\Models\User\Investor;
 use App\Modules\Asset\Models\Asset;
@@ -36,8 +37,8 @@ class CurrentValueController extends BaseController
         unset($validatedData['attachment']);
 
         if ($request->hasFile('attachment')) {
-            Storage::disk('public')->delete($currentValue->attachment);
-            $originalFileName = time() . '_' . $request->attachment->getClientOriginalName();
+            app(PublicUploads::class)->discard($currentValue->attachment);
+            $originalFileName = app(PublicUploads::class)->fileName($request->attachment);
             $path = $request->attachment->storeAs('uploads', $originalFileName, 'public');
             $validatedData['attachment'] = Storage::url($path);
         }
@@ -51,7 +52,7 @@ class CurrentValueController extends BaseController
     {
         $currentValue = $this->findAccessible($id);
         if ($currentValue->attachment) {
-            Storage::disk('public')->delete($currentValue->attachment);
+            app(PublicUploads::class)->discard($currentValue->attachment);
         }
 
         $currentValue->delete();

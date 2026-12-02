@@ -2,6 +2,7 @@
 
 namespace App\Modules\Asset\Http\Controllers;
 
+use App\Utilities\PublicUploads;
 use App\Modules\Asset\Http\Controllers\Concerns\LocksAsset;
 use App\Modules\Admin\Exports\DeptStatementExport;
 use App\Modules\Admin\Exports\PaymentHistoryExport;
@@ -229,18 +230,14 @@ class PaymentsHistoryController extends BaseController
             $oldAmount = $paymentHistory->amount;
 
             if ($request->hasFile('attachment')) {
-                if ($paymentHistory->attachment && Storage::disk('public')->exists($paymentHistory->attachment)) {
-                    Storage::disk('public')->delete($paymentHistory->attachment);
-                }
+                app(PublicUploads::class)->discard($paymentHistory->attachment);
 
                 $file = $request->file('attachment');
-                $originalFileName = time() . '_' . $file->getClientOriginalName();
+                $originalFileName = app(PublicUploads::class)->fileName($file);
                 $path = $file->storeAs('uploads', $originalFileName, 'public');
                 $path = Storage::url($path);
             } else if ($request->input('attachment') === null) {
-                if ($paymentHistory->attachment && Storage::disk('public')->exists($paymentHistory->attachment)) {
-                    Storage::disk('public')->delete($paymentHistory->attachment);
-                }
+                app(PublicUploads::class)->discard($paymentHistory->attachment);
             } else {
                 $path = $paymentHistory->attachment;
             }
@@ -257,7 +254,7 @@ class PaymentsHistoryController extends BaseController
         } else {
             if ($request->hasFile('attachment')) {
                 $file = $request->file('attachment');
-                $originalFileName = time() . '_' . $file->getClientOriginalName();
+                $originalFileName = app(PublicUploads::class)->fileName($file);
                 $path = $file->storeAs('uploads', $originalFileName, 'public');
                 $path = Storage::url($path);
             }

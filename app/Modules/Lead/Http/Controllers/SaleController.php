@@ -2,6 +2,7 @@
 
 namespace App\Modules\Lead\Http\Controllers;
 
+use App\Utilities\PublicUploads;
 use App\Modules\Admin\Exports\SalesExport;
 use App\Modules\Admin\Http\Controllers\BaseController;
 use App\Modules\Admin\Models\User\Admin;
@@ -168,18 +169,14 @@ class SaleController extends BaseController
             $sale = Sale::where('id', $request->id)->first();
 
             if ($request->hasFile('attachment')) {
-                if ($sale->attachment && Storage::disk('public')->exists($sale->attachment)) {
-                    Storage::disk('public')->delete($sale->attachment);
-                }
+                app(PublicUploads::class)->discard($sale->attachment);
 
                 $attachmentFile = $request->file('attachment');
                 $attachment = $attachmentFile->store('uploads', 'public');
                 $attachment = Storage::url($attachment);
 
             } else if ($request->input('attachment') === null) {
-                if ($sale->attachment && Storage::disk('public')->exists($sale->attachment)) {
-                    Storage::disk('public')->delete($sale->attachment);
-                }
+                app(PublicUploads::class)->discard($sale->attachment);
             } else {
                 $attachment = $request->input('attachment');
             }

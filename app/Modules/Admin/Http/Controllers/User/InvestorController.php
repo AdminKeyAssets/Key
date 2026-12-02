@@ -2,6 +2,7 @@
 
 namespace App\Modules\Admin\Http\Controllers\User;
 
+use App\Utilities\PublicUploads;
 use App\Mail\SendInvestorEmail;
 use App\Modules\Admin\Exports\InvestorsExport;
 use App\Modules\Admin\Http\Controllers\BaseController;
@@ -248,48 +249,36 @@ class InvestorController extends BaseController
                 $oldAdminId = $investor ? $investor->admin_id : null;
 
                 if ($request->hasFile('profile_picture')) {
-                    if ($investor->profile_picture && Storage::disk('public')->exists($investor->profile_picture)) {
-                        Storage::disk('public')->delete($investor->profile_picture);
-                    }
+                    app(PublicUploads::class)->discard($investor->profile_picture);
 
                     $profilePictureFile = $request->file('profile_picture');
                     $profilePicture = $profilePictureFile->store('uploads', 'public');
                     $profilePicture = Storage::url($profilePicture);
 
                 } else if ($request->input('profile_picture') === null) {
-                    if ($investor->profile_picture && Storage::disk('public')->exists($investor->profile_picture)) {
-                        Storage::disk('public')->delete($investor->profile_picture);
-                    }
+                    app(PublicUploads::class)->discard($investor->profile_picture);
                 } else {
                     $profilePicture = $request->input('profile_picture');
                 }
 
                 if ($request->hasFile('passport')) {
-                    if ($investor->passport && Storage::disk('public')->exists($investor->passport)) {
-                        Storage::disk('public')->delete($investor->passport);
-                    }
+                    app(PublicUploads::class)->discard($investor->passport);
                     $passportFile = $request->file('passport');
                     $passport = $passportFile->store('uploads', 'public');
                     $passport = Storage::url($passport);
                 } else if ($request->input('passport') === null) {
-                    if ($investor->passport && Storage::disk('public')->exists($investor->passport)) {
-                        Storage::disk('public')->delete($investor->passport);
-                    }
+                    app(PublicUploads::class)->discard($investor->passport);
                 } else {
                     $passport = $request->input('passport');
                 }
 
                 if ($request->hasFile('service_agreement')) {
-                    if ($investor->service_agreement && Storage::disk('public')->exists($investor->service_agreement)) {
-                        Storage::disk('public')->delete($investor->service_agreement);
-                    }
+                    app(PublicUploads::class)->discard($investor->service_agreement);
                     $serviceAgreementFile = $request->file('service_agreement');
                     $serviceAgreement = $serviceAgreementFile->store('uploads', 'public');
                     $serviceAgreement = Storage::url($serviceAgreement);
                 } else if ($request->input('service_agreement') === null) {
-                    if ($investor->service_agreement && Storage::disk('public')->exists($investor->service_agreement)) {
-                        Storage::disk('public')->delete($investor->service_agreement);
-                    }
+                    app(PublicUploads::class)->discard($investor->service_agreement);
                 } else {
                     $serviceAgreement = $request->input('service_agreement');
                 }

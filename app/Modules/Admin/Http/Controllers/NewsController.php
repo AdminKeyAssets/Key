@@ -2,6 +2,7 @@
 
 namespace App\Modules\Admin\Http\Controllers;
 
+use App\Utilities\PublicUploads;
 use App\Modules\Admin\Http\Requests\News\SaveNewsRequest;
 use App\Modules\Admin\Models\News;
 use App\Modules\Admin\Models\NewsImage;
@@ -418,9 +419,7 @@ class NewsController extends BaseController
 
             // Delete associated images
             $news->images()->each(function ($image) {
-                if ($image->image && Storage::disk('public')->exists(str_replace('/storage/', '', $image->image))) {
-                    Storage::disk('public')->delete(str_replace('/storage/', '', $image->image));
-                }
+                app(PublicUploads::class)->discard($image->image);
                 $image->delete();
             });
 
@@ -469,9 +468,7 @@ class NewsController extends BaseController
         });
 
         foreach ($imagesToDelete as $image) {
-            if ($image->image && Storage::disk('public')->exists(str_replace('/storage/', '', $image->image))) {
-                Storage::disk('public')->delete(str_replace('/storage/', '', $image->image));
-            }
+            app(PublicUploads::class)->discard($image->image);
             $image->delete();
         }
 

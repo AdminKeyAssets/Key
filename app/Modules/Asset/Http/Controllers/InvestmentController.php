@@ -2,6 +2,7 @@
 
 namespace App\Modules\Asset\Http\Controllers;
 
+use App\Utilities\PublicUploads;
 use App\Modules\Admin\Http\Controllers\BaseController;
 use App\Modules\Admin\Models\User\Investor;
 use App\Modules\Asset\Http\Requests\InvestmentRequest;
@@ -145,19 +146,15 @@ class InvestmentController extends BaseController
             $investment = Investment::where('id', $request->id)->where('asset_id', $assetId)->firstOrFail();
 
             if ($request->hasFile('attachment')) {
-                if ($investment->attachment && Storage::disk('public')->exists($investment->attachment)) {
-                    Storage::disk('public')->delete($investment->attachment);
-                }
+                app(PublicUploads::class)->discard($investment->attachment);
 
                 $file = $request->file('attachment');
-                $originalFileName = time() . '_' . $file->getClientOriginalName();
+                $originalFileName = app(PublicUploads::class)->fileName($file);
                 $path = $file->storeAs('uploads', $originalFileName, 'public');
                 $path = Storage::url($path);
 
             } else if ($request->input('attachment') === null) {
-                if ($investment->attachment && Storage::disk('public')->exists($investment->attachment)) {
-                    Storage::disk('public')->delete($investment->attachment);
-                }
+                app(PublicUploads::class)->discard($investment->attachment);
             } else {
                 $path = $investment->attachment;
             }
@@ -183,7 +180,7 @@ class InvestmentController extends BaseController
         } else {
             if ($request->hasFile('attachment')) {
                 $file = $request->file('attachment');
-                $originalFileName = time() . '_' . $file->getClientOriginalName();
+                $originalFileName = app(PublicUploads::class)->fileName($file);
                 $path = $file->storeAs('uploads', $originalFileName, 'public');
                 $path = Storage::url($path);
             }

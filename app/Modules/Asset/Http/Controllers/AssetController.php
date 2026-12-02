@@ -2,6 +2,7 @@
 
 namespace App\Modules\Asset\Http\Controllers;
 
+use App\Utilities\PublicUploads;
 use App\Modules\Admin\Exports\AssetExport;
 use App\Modules\Admin\Exports\DeveloperAssetExport;
 use App\Modules\Admin\Http\Controllers\BaseController;
@@ -34,6 +35,7 @@ use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use App\Http\Controllers\Controller;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
@@ -672,8 +674,6 @@ class AssetController extends BaseController
 
     private function saveAsset(AssetRequest $request)
     {
-        $path = $floorPlanPath = $flatPlanPath = $agreementPath = $ownershipCertificatePath = $renovationAgreementPath = null;
-
         if (isset($request->id)) {
             $asset = Asset::where('id', $request->id)->first();
             $adminId = Auth::user()->getAuthIdentifier();
@@ -685,132 +685,14 @@ class AssetController extends BaseController
             $originalGallery = $asset ? $asset->gallery()->get()->toArray() : [];
             $originalRentals = $asset ? $asset->rentals()->get()->toArray() : [];
             $originalPayments = $asset ? $asset->payments()->get()->toArray() : [];
-
-
-            if ($request->hasFile('icon')) {
-                if ($asset->icon && Storage::disk('public')->exists($asset->icon)) {
-                    Storage::disk('public')->delete($asset->icon);
-                }
-
-                $file = $request->file('icon');
-                $originalFileName = time() . '_' . $file->getClientOriginalName();
-                $path = $file->storeAs('uploads', $originalFileName, 'public');
-                $path = Storage::url($path);
-            } else if ($request->input('icon') === null) {
-                if ($asset->icon && Storage::disk('public')->exists($asset->icon)) {
-                    Storage::disk('public')->delete($asset->icon);
-                }
-                $path = null;
-            } else {
-                $path = $request->icon;
-            }
-
-            if ($request->hasFile('floor_plan')) {
-                if ($asset->floor_plan && Storage::disk('public')->exists($asset->floor_plan)) {
-                    Storage::disk('public')->delete($asset->floor_plan);
-                }
-
-                $floorPlanFile = $request->file('floor_plan');
-                $originalFileName = time() . '_' . $floorPlanFile->getClientOriginalName();
-                $floorPlanPath = $floorPlanFile->storeAs('uploads', $originalFileName, 'public');
-                $floorPlanPath = Storage::url($floorPlanPath);
-            } else if ($request->input('flat_plan') === null) {
-                if ($asset->flat_plan && Storage::disk('public')->exists($asset->flat_plan)) {
-                    Storage::disk('public')->delete($asset->flat_plan);
-                }
-                $floorPlanPath = null;
-            } else {
-                $floorPlanPath = $request->floor_plan;
-            }
-
-            if ($request->hasFile('flat_plan')) {
-                if ($asset->flat_plan && Storage::disk('public')->exists($asset->flat_plan)) {
-                    Storage::disk('public')->delete($asset->flat_plan);
-                }
-
-                $flatPlanFile = $request->file('flat_plan');
-                $originalFileName = time() . '_' . $flatPlanFile->getClientOriginalName();
-                $flatPlanPath = $flatPlanFile->storeAs('uploads', $originalFileName, 'public');
-                $flatPlanPath = Storage::url($flatPlanPath);
-            } else if ($request->input('flat_plan') === null) {
-                if ($asset->flat_plan && Storage::disk('public')->exists($asset->flat_plan)) {
-                    Storage::disk('public')->delete($asset->flat_plan);
-                }
-                $flatPlanPath = null;
-            } else {
-                $flatPlanPath = $request->flat_plan;
-            }
-
-            if ($request->hasFile('ownership_certificate')) {
-                if ($asset->ownership_certificate && Storage::disk('public')->exists($asset->ownership_certificate)) {
-                    Storage::disk('public')->delete($asset->ownership_certificate);
-                }
-                $ownershipCertificateFile = $request->file('ownership_certificate');
-                $originalFileName = time() . '_' . $ownershipCertificateFile->getClientOriginalName();
-                $ownershipCertificatePath = $ownershipCertificateFile->storeAs('uploads', $originalFileName, 'public');
-                $ownershipCertificatePath = Storage::url($ownershipCertificatePath);
-
-            } else if ($request->input('ownership_certificate') === null) {
-                if ($asset->ownership_certificate && Storage::disk('public')->exists($asset->ownership_certificate)) {
-                    Storage::disk('public')->delete($asset->ownership_certificate);
-                }
-                $ownershipCertificatePath = null;
-            } else {
-                $ownershipCertificatePath = $request->ownership_certificate;
-            }
-
-            if ($request->hasFile('renovation_agreement')) {
-                if ($asset->renovation_agreement && Storage::disk('public')->exists($asset->renovation_agreement)) {
-                    Storage::disk('public')->delete($asset->renovation_agreement);
-                }
-                $renovationAgreementFile = $request->file('renovation_agreement');
-                $originalFileName = time() . '_' . $renovationAgreementFile->getClientOriginalName();
-                $renovationAgreementPath = $renovationAgreementFile->storeAs('uploads', $originalFileName, 'public');
-                $renovationAgreementPath = Storage::url($renovationAgreementPath);
-
-            } else if ($request->input('renovation_agreement') === null) {
-                if ($asset->renovation_agreement && Storage::disk('public')->exists($asset->renovation_agreement)) {
-                    Storage::disk('public')->delete($asset->renovation_agreement);
-                }
-                $renovationAgreementPath = null;
-            } else {
-                $renovationAgreementPath = $request->renovation_agreement;
-            }
-
-
-        } else {
-            if ($request->hasFile('icon')) {
-                $file = $request->file('icon');
-                $originalFileName = time() . '_' . $file->getClientOriginalName();
-                $path = $file->storeAs('uploads', $originalFileName, 'public');
-                $path = Storage::url($path);
-            }
-            if ($request->hasFile('floor_plan')) {
-                $floorPlanFile = $request->file('floor_plan');
-                $originalFileName = time() . '_' . $floorPlanFile->getClientOriginalName();
-                $floorPlanPath = $floorPlanFile->storeAs('uploads', $originalFileName, 'public');
-                $floorPlanPath = Storage::url($floorPlanPath);
-            }
-            if ($request->hasFile('flat_plan')) {
-                $flatPlanFile = $request->file('flat_plan');
-                $originalFileName = time() . '_' . $flatPlanFile->getClientOriginalName();
-                $flatPlanPath = $flatPlanFile->storeAs('uploads', $originalFileName, 'public');
-                $flatPlanPath = Storage::url($flatPlanPath);
-            }
-            if ($request->hasFile('ownership_certificate')) {
-                $ownershipCertificateFile = $request->file('ownership_certificate');
-                $originalFileName = time() . '_' . $ownershipCertificateFile->getClientOriginalName();
-                $ownershipCertificatePath = $ownershipCertificateFile->storeAs('uploads', $originalFileName, 'public');
-                $ownershipCertificatePath = Storage::url($ownershipCertificatePath);
-            }
-            if ($request->hasFile('renovation_agreement')) {
-                $renovationAgreementFile = $request->file('renovation_agreement');
-                $originalFileName = time() . '_' . $renovationAgreementFile->getClientOriginalName();
-                $renovationAgreementPath = $renovationAgreementFile->storeAs('uploads', $originalFileName, 'public');
-                $renovationAgreementPath = Storage::url($renovationAgreementPath);
-            }
-
         }
+
+        $existingAsset = $asset ?? null;
+        $path = $this->replaceUpload($request, 'icon', $existingAsset);
+        $floorPlanPath = $this->replaceUpload($request, 'floor_plan', $existingAsset);
+        $flatPlanPath = $this->replaceUpload($request, 'flat_plan', $existingAsset);
+        $ownershipCertificatePath = $this->replaceUpload($request, 'ownership_certificate', $existingAsset);
+        $renovationAgreementPath = $this->replaceUpload($request, 'renovation_agreement', $existingAsset);
 
 
         $assetData = [
@@ -956,20 +838,22 @@ class AssetController extends BaseController
 
                 if ($request->hasFile('tenant.passport')) {
                     $passportFile = $request->file('tenant.passport');
-                    $filename = time() . '_' . $passportFile->getClientOriginalName();
+                    $filename = app(PublicUploads::class)->fileName($passportFile);
                     $path = $passportFile->storeAs('uploads', $filename, 'public');
                     $path = Storage::url($path);
 
+                    app(PublicUploads::class)->discard($tenant->getOriginal('passport'));
                     $tenant->passport = $path;
                     $tenant->save();
                 }
 
                 if ($request->hasFile('tenant.rent_agreement')) {
                     $rentAgreementFile = $request->file('tenant.rent_agreement');
-                    $filename = time() . '_' . $rentAgreementFile->getClientOriginalName();
+                    $filename = app(PublicUploads::class)->fileName($rentAgreementFile);
                     $path = $rentAgreementFile->storeAs('uploads', $filename, 'public');
                     $path = Storage::url($path);
 
+                    app(PublicUploads::class)->discard($tenant->getOriginal('rent_agreement'));
                     $tenant->rent_agreement = $path;
                     $tenant->save();
                 }
@@ -1046,18 +930,14 @@ class AssetController extends BaseController
                 if (isset($request->id)) {
 
                     if ($request->hasFile('current_value_attachment')) {
-                        if ($currentValueLastItem && $currentValueLastItem->current_value_attachment && Storage::disk('public')->exists($currentValueLastItem->current_value_attachment)) {
-                            Storage::disk('public')->delete($currentValueLastItem->current_value_attachment);
-                        }
+                        app(PublicUploads::class)->discard($currentValueLastItem?->current_value_attachment);
                         $currentValueAttachmentFile = $request->file('current_value_attachment');
-                        $originalFileName = time() . '_' . $currentValueAttachmentFile->getClientOriginalName();
+                        $originalFileName = app(PublicUploads::class)->fileName($currentValueAttachmentFile);
                         $currentValueAttachmentPath = $currentValueAttachmentFile->storeAs('uploads', $originalFileName, 'public');
                         $currentValueAttachmentPath = Storage::url($currentValueAttachmentPath);
 
                     } else if ($request->input('current_value_attachment') === null) {
-                        if ($currentValueLastItem && Storage::disk('public')->exists($currentValueLastItem->current_value_attachment)) {
-                            Storage::disk('public')->delete($currentValueLastItem->current_value_attachment);
-                        }
+                        app(PublicUploads::class)->discard($currentValueLastItem?->current_value_attachment);
                         $currentValueAttachmentPath = null;
                     } else {
                         $currentValueAttachmentPath = $request->current_value_attachment;
@@ -1065,7 +945,7 @@ class AssetController extends BaseController
                 } else {
                     if ($request->hasFile('current_value_attachment')) {
                         $currentValueAttachmentFile = $request->file('current_value_attachment');
-                        $originalFileName = time() . '_' . $currentValueAttachmentFile->getClientOriginalName();
+                        $originalFileName = app(PublicUploads::class)->fileName($currentValueAttachmentFile);
                         $currentValueAttachmentPath = $currentValueAttachmentFile->storeAs('uploads', $originalFileName, 'public');
                         $currentValueAttachmentPath = Storage::url($currentValueAttachmentPath);
                     }
@@ -1081,6 +961,7 @@ class AssetController extends BaseController
             }
         }
 
+        $asset->attachments()->pluck('image')->each(fn ($file) => app(PublicUploads::class)->discard($file));
         $asset->attachments()->delete();
         if ($request->has('attachments')) {
             foreach ($request->attachments as $key => $file) {
@@ -1091,7 +972,7 @@ class AssetController extends BaseController
                     $explodedFile = array_reverse($explodedFile);
                     $originalFileName = $explodedFile[0];
                 } else {
-                    $originalFileName = time() . '_' . $file->getClientOriginalName();
+                    $originalFileName = app(PublicUploads::class)->fileName($file);
                     $path = $file->storeAs('uploads', $originalFileName, 'public');
                     $path = Storage::url($path);
                 }
@@ -1105,6 +986,7 @@ class AssetController extends BaseController
         }
 
 
+        $asset->gallery()->pluck('image')->each(fn ($file) => app(PublicUploads::class)->discard($file));
         $asset->gallery()->delete();
         if ($request->has('gallery')) {
             foreach ($request->gallery as $key => $file) {
@@ -1115,7 +997,7 @@ class AssetController extends BaseController
                     $explodedFile = array_reverse($explodedFile);
                     $originalFileName = $explodedFile[0];
                 } else {
-                    $originalFileName = time() . '_' . $file->getClientOriginalName();
+                    $originalFileName = app(PublicUploads::class)->fileName($file);
                     $path = $file->storeAs('uploads', $originalFileName, 'public');
                     $path = Storage::url($path);
                 }
@@ -1132,6 +1014,7 @@ class AssetController extends BaseController
             }
         }
 
+        $asset->informations()->pluck('attachment')->each(fn ($file) => app(PublicUploads::class)->discard($file));
         $asset->informations()->delete();
 
         if (!empty($request->extraDetails)) {
@@ -1139,22 +1022,11 @@ class AssetController extends BaseController
                 $extraDetailAttachmentPath = null;
 
                 if (isset($detail['attachment'])) {
-                    if (isset($request->id)) {
-                        if (gettype($detail['attachment']) == 'object') {
-                            $extraDetailAttachmentFile = $detail['attachment'];
-                            $originalFileName = time() . '_' . $extraDetailAttachmentFile->getClientOriginalName();
-                            $extraDetailAttachmentPath = $extraDetailAttachmentFile->storeAs('uploads', $originalFileName, 'public');
-                            $extraDetailAttachmentPath = Storage::url($extraDetailAttachmentPath);
-                        } else {
-                            $extraDetailAttachmentPath = $detail['attachment'];
-                        }
+                    if ($detail['attachment'] instanceof UploadedFile) {
+                        $extraDetailAttachmentFile = $detail['attachment'];
+                        $extraDetailAttachmentPath = Storage::url($extraDetailAttachmentFile->storeAs('uploads', app(PublicUploads::class)->fileName($extraDetailAttachmentFile), 'public'));
                     } else {
-                        if (isset($detail['attachment'])) {
-                            $extraDetailAttachmentFile = $detail['attachment'];
-                            $originalFileName = time() . '_' . $extraDetailAttachmentFile->getClientOriginalName();
-                            $extraDetailAttachmentPath = $extraDetailAttachmentFile->storeAs('uploads', $originalFileName, 'public');
-                            $extraDetailAttachmentPath = Storage::url($extraDetailAttachmentPath);
-                        }
+                        $extraDetailAttachmentPath = $detail['attachment'];
                     }
                 }
 
@@ -1168,6 +1040,7 @@ class AssetController extends BaseController
             }
         }
 
+        $asset->agreements()->pluck('attachment')->each(fn ($file) => app(PublicUploads::class)->discard($file));
         $asset->agreements()->delete();
 
         if (!empty($request->agreements)) {
@@ -1176,7 +1049,7 @@ class AssetController extends BaseController
 
                 if (isset($agreement['attachment']) && gettype($agreement['attachment']) == 'object') {
                     $agreementAttachmentFile = $agreement['attachment'];
-                    $originalFileName = time() . '_' . $agreementAttachmentFile->getClientOriginalName();
+                    $originalFileName = app(PublicUploads::class)->fileName($agreementAttachmentFile);
                     $agreementAttachmentPath = $agreementAttachmentFile->storeAs('uploads', $originalFileName, 'public');
                     $agreementAttachmentPath = Storage::url($agreementAttachmentPath);
                 } else {
@@ -1394,6 +1267,26 @@ class AssetController extends BaseController
                 'message' => $ex->getMessage(),
             ], 500);
         }
+    }
+
+    private function replaceUpload(Request $request, string $field, ?Asset $asset = null): ?string
+    {
+        $current = $asset?->{$field};
+
+        if ($request->hasFile($field)) {
+            app(PublicUploads::class)->discard($current);
+            $file = $request->file($field);
+
+            return Storage::url($file->storeAs('uploads', app(PublicUploads::class)->fileName($file), 'public'));
+        }
+
+        if (! $asset || $request->input($field) === null) {
+            app(PublicUploads::class)->discard($current);
+
+            return null;
+        }
+
+        return $request->input($field);
     }
 
     public function generatePaymentsList($firstPaymentDate, $period, $totalAmount)
@@ -1644,7 +1537,7 @@ class AssetController extends BaseController
 
         if ($request->hasFile('sale_agreement')) {
             $file = $request->file('sale_agreement');
-            $originalFileName = time() . '_' . $file->getClientOriginalName();
+            $originalFileName = app(PublicUploads::class)->fileName($file);
             $path = $file->storeAs('uploads', $originalFileName, 'public');
             $path = Storage::url($path);
         } elseif (is_string($request->sale_agreement)) {
@@ -1722,7 +1615,7 @@ class AssetController extends BaseController
             // Handle the icon/gallery if provided
             if ($request->hasFile('icon')) {
                 $file = $request->file('icon');
-                $originalFileName = time() . '_' . $file->getClientOriginalName();
+                $originalFileName = app(PublicUploads::class)->fileName($file);
                 $path = $file->storeAs('uploads', $originalFileName, 'public');
                 $path = Storage::url($path);
             } elseif ($request->has('icon') && !is_null($request->icon)) {
@@ -1775,6 +1668,7 @@ class AssetController extends BaseController
 
             // Handle gallery files
             if ($request->has('gallery')) {
+                $asset->gallery()->pluck('image')->each(fn ($file) => app(PublicUploads::class)->discard($file));
                 $asset->gallery()->delete();
                 foreach ($request->gallery as $key => $file) {
                     if (gettype($file) == 'string') {
@@ -1783,7 +1677,7 @@ class AssetController extends BaseController
                         $explodedFile = array_reverse($explodedFile);
                         $originalFileName = $explodedFile[0];
                     } else {
-                        $originalFileName = time() . '_' . $file->getClientOriginalName();
+                        $originalFileName = app(PublicUploads::class)->fileName($file);
                         $path = $file->storeAs('uploads', $originalFileName, 'public');
                         $path = Storage::url($path);
                     }

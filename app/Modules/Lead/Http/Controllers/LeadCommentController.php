@@ -2,6 +2,7 @@
 
 namespace App\Modules\Lead\Http\Controllers;
 
+use App\Utilities\PublicUploads;
 use App\Modules\Admin\Http\Controllers\BaseController;
 use App\Modules\Asset\Models\Comment;
 use App\Modules\Lead\Models\LeadComment;
@@ -52,7 +53,7 @@ class LeadCommentController extends BaseController
         $path = null;
         if ($request->hasFile('attachment')) {
             $file = $request->file('attachment');
-            $originalFilename = time() . '_' . $file->getClientOriginalName();
+            $originalFilename = app(PublicUploads::class)->fileName($file);
             $path = $file->storeAs('uploads', $originalFilename, 'public');
         }
 
