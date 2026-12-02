@@ -45,8 +45,10 @@ class LeadCommentController extends BaseController
      */
     public function store(Request $request, $leadId)
     {
-        $user = Auth::user();
-//dd( $user->name . ' ' . $user->surname);
+        $request->validate([
+            'attachment' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png,webp,doc,docx,xls,xlsx', 'max:20480'],
+        ]);
+
         $path = null;
         if ($request->hasFile('attachment')) {
             $file = $request->file('attachment');
@@ -83,7 +85,7 @@ class LeadCommentController extends BaseController
     public function destroy(Request $request, $leadId, $commentId)
     {
         try {
-            LeadComment::findOrFail($commentId)->delete();
+            LeadComment::where('lead_id', $leadId)->findOrFail($commentId)->delete();
         } catch (\Exception $ex) {
             throw new Exception($ex->getMessage(), 0, $ex);
         }

@@ -89,7 +89,7 @@ class RouteServiceProvider extends ServiceProvider
     protected function mapAssetRoutes()
     {
         Route::group([
-            'middleware' => 'web',
+            'middleware' => ['web', 'auth:admin,investor,developer', 'asset.access'],
             'namespace'  => $this->namespace,
         ], function ($router) {
             require module_path('asset', 'Routes/asset.php', 'app');

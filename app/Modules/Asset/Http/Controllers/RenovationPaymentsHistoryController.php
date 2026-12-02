@@ -165,7 +165,7 @@ class RenovationPaymentsHistoryController extends BaseController
         // Calculate the current sum of payment histories and check for overpayment.
         if (isset($request->id)) {
             // If updating an existing payment, subtract its current amount.
-            $paymentHistory = RenovationPaymentsHistory::where('id', $request->id)->first();
+            $paymentHistory = RenovationPaymentsHistory::where('id', $request->id)->where('asset_id', $assetId)->firstOrFail();
             $existingPayments = RenovationPaymentsHistory::where('asset_id', $assetId)->sum('amount') - $paymentHistory->amount;
             if (($existingPayments + $request->amount) == $totalScheduledPayments) {
                 $asset = Asset::where('id', $assetId)->first();
@@ -210,7 +210,7 @@ class RenovationPaymentsHistoryController extends BaseController
         $asset = Asset::where('id', $assetId)->first();
 
         if (isset($request->id)) {
-            $paymentHistory = RenovationPaymentsHistory::where('id', $request->id)->first();
+            $paymentHistory = RenovationPaymentsHistory::where('id', $request->id)->where('asset_id', $assetId)->firstOrFail();
 
             $oldAmount = $paymentHistory->amount;
             $newAmount = $request->amount;
@@ -369,7 +369,7 @@ class RenovationPaymentsHistoryController extends BaseController
     public function destroy(Request $request)
     {
         try {
-            $paymentHistory = RenovationPaymentsHistory::findOrFail($request->get('id'));
+            $paymentHistory = RenovationPaymentsHistory::where('asset_id', $request->route('asset'))->findOrFail($request->get('id'));
             $amount = $paymentHistory->amount;
             $asset = $paymentHistory->asset;
             $paymentHistory->delete();

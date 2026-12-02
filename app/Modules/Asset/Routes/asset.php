@@ -8,27 +8,27 @@ Route::prefix('assets')->name('asset.')->group(function () {
     Route::get('/list', $controller . '@index')->name('index')->middleware(['permission:' . getPermissionKey($moduleName, 'index', true)]);
     //Create/Update view.
     Route::get('/create', $controller . '@create')->name('create')->middleware(['permission:' . getPermissionKey($moduleName, 'create', true)]);
-    Route::post('/create-data', $controller . '@createData')->name('create_data');
-    Route::get('/edit/{id?}', $controller . '@edit')->name('edit')->middleware(['permission:' . getPermissionKey($moduleName, 'update', true)]);
-    Route::get('/developer_access/{id?}', $controller . '@developerAccess')->name('developer_access')->middleware(['auth:developer,admin']);
-    Route::post('/developer_access_bulk/{id?}', $controller . '@developerAccessBulk')->name('developer_access_bulk')->middleware(['auth:admin']);
-    Route::post('/sell/{id?}', $controller . '@sell')->name('sell')->middleware(['permission:' . getPermissionKey($moduleName, 'update', true)]);
-    Route::post('/delete/sell/{id?}', $controller . '@deleteSell')->name('deleteSell')->middleware(['permission:' . getPermissionKey($moduleName, 'update', true)]);
-    Route::get('/view/{id?}', $controller . '@view')->name('view')->middleware(['permission:' . getPermissionKey($moduleName, 'view', true)]);
+    Route::post('/create-data', $controller . '@createData')->name('create_data')->middleware('asset.access:id');
+    Route::get('/edit/{id?}', $controller . '@edit')->name('edit')->middleware(['permission:' . getPermissionKey($moduleName, 'update', true)])->middleware('asset.access:id');
+    Route::get('/developer_access/{id?}', $controller . '@developerAccess')->name('developer_access')->middleware(['auth:developer,admin'])->middleware('asset.access:id');
+    Route::post('/developer_access_bulk/{id?}', $controller . '@developerAccessBulk')->name('developer_access_bulk')->middleware(['auth:admin'])->middleware('asset.access:id');
+    Route::post('/sell/{id?}', $controller . '@sell')->name('sell')->middleware(['permission:' . getPermissionKey($moduleName, 'update', true)])->middleware('asset.access:id');
+    Route::post('/delete/sell/{id?}', $controller . '@deleteSell')->name('deleteSell')->middleware(['permission:' . getPermissionKey($moduleName, 'update', true)])->middleware('asset.access:id');
+    Route::get('/view/{id?}', $controller . '@view')->name('view')->middleware(['permission:' . getPermissionKey($moduleName, 'view', true)])->middleware('asset.access:id');
     Route::get('/names', $controller . '@getAssetsToClone')->name('assets.to.clone')->middleware(['permission:' . getPermissionKey($moduleName, 'view', true)]);
     Route::post('/clone/{name?}', $controller . '@clone')->name('clone')->middleware(['permission:' . getPermissionKey($moduleName, 'view', true)]);
 
     //For investor and developer
     Route::get('', $controller . '@myassets')->name('myassets')->middleware(['auth:investor,developer']);
-    Route::get('/details/{id?}', $controller . '@investorView')->name('details')->middleware(['auth:investor,developer']);
+    Route::get('/details/{id?}', $controller . '@investorView')->name('details')->middleware(['auth:investor,developer'])->middleware('asset.access:id');
     //Save
-    Route::post('/store', $controller . '@store')->name('store')->middleware(['permission:' . getPermissionKey($moduleName, 'create', true)]);
-    Route::post('/save-project-details', $controller . '@saveProjectDetails')->name('save-project-details')->middleware(['permission:' . getPermissionKey($moduleName, 'create', true)]);
+    Route::post('/store', $controller . '@store')->name('store')->middleware(['permission:' . getPermissionKey($moduleName, 'create', true)])->middleware('asset.access:id');
+    Route::post('/save-project-details', $controller . '@saveProjectDetails')->name('save-project-details')->middleware(['permission:' . getPermissionKey($moduleName, 'create', true)])->middleware('asset.access:id');
     // Delete
-    Route::post('/delete', $controller . '@destroy')->name('delete')->middleware(['permission:' . getPermissionKey($moduleName, 'delete', true)]);
+    Route::post('/delete', $controller . '@destroy')->name('delete')->middleware(['permission:' . getPermissionKey($moduleName, 'delete', true)])->middleware('asset.access:id');
     // Archive and Unarchive
-    Route::post('/archive/{id}', $controller . '@archive')->name('archive')->middleware(['permission:' . getPermissionKey($moduleName, 'update', true)]);
-    Route::post('/unarchive/{id}', $controller . '@unarchive')->name('unarchive')->middleware(['permission:' . getPermissionKey($moduleName, 'update', true)]);
+    Route::post('/archive/{id}', $controller . '@archive')->name('archive')->middleware(['permission:' . getPermissionKey($moduleName, 'update', true)])->middleware('asset.access:id');
+    Route::post('/unarchive/{id}', $controller . '@unarchive')->name('unarchive')->middleware(['permission:' . getPermissionKey($moduleName, 'update', true)])->middleware('asset.access:id');
     Route::get('/filter-options', $controller . '@filterOptions')
         ->name('assets.filters');
     Route::get('/available-managers', $controller . '@getAvailableManagers')
@@ -134,23 +134,23 @@ Route::prefix('assets')->name('asset.')->group(function () {
     Route::get('/revenues', $revenueController . '@index')->name('revenue.index')->middleware(['permission:' . getPermissionKey($moduleName, 'index', true)]);
     Route::get('/revenues/export', $revenueController . '@export')
         ->name('revenue_export');
-    Route::get('/revenues/view/{id?}', $revenueController . '@view')->name('revenue.view');
-    Route::get('/revenues/details/{id?}', $revenueController . '@investorView')->name('revenue.details')->middleware(['auth:investor']);
-    Route::post('/revenues/create-data', $revenueController . '@createData')->name('revenue_create_form_data');
+    Route::get('/revenues/view/{id?}', $revenueController . '@view')->name('revenue.view')->middleware('asset.access:id');
+    Route::get('/revenues/details/{id?}', $revenueController . '@investorView')->name('revenue.details')->middleware(['auth:investor'])->middleware('asset.access:id');
+    Route::post('/revenues/create-data', $revenueController . '@createData')->name('revenue_create_form_data')->middleware('asset.access:id');
     Route::get('/revenues/filter-options', $revenueController . '@filterOptions')
         ->name('revenues.filters');
     Route::get('/revenues/admin/filter-options', $revenueController . '@adminFilterOptions')
         ->name('revenues.admin.filters')->middleware(['permission:' . getPermissionKey($moduleName, 'index', true)]);
     Route::get('/revenues/investor/filter-options', $revenueController . '@investorFilterOptions')
         ->name('revenues.investor.filters')->middleware(['auth:investor']);
-    Route::post('/revenues/rental/delete/{id?}', $revenueController . '@deleteRental');
+    Route::post('/revenues/rental/delete/{id?}', $revenueController . '@deleteRental')->middleware(['auth:admin', 'permission:' . getPermissionKey('rental', 'delete', true)]);
 
     Route::get('/revenues/{id?}/rentals/export', $revenueController . '@exportRentals')
-        ->name('revenue_export_rentals');
+        ->name('revenue_export_rentals')->middleware('asset.access:id');
     Route::get('/revenues/{id?}/investments/export', $revenueController . '@exportInvestments')
-        ->name('revenue_export_investments');
+        ->name('revenue_export_investments')->middleware('asset.access:id');
     Route::get('/revenues/{id?}/asset-value-history/export', $revenueController . '@exportAssetValueHistory')
-        ->name('revenue_export_asset_value_history');
+        ->name('revenue_export_asset_value_history')->middleware('asset.access:id');
     Route::get('/revenues/investor/filter-options', $revenueController . '@investorFilterOptions')
         ->name('revenues.investor.filters')->middleware(['auth:investor']);
     $notificationController = 'NotificationController';
@@ -163,8 +163,8 @@ Route::prefix('assets')->name('asset.')->group(function () {
     $currentValueController = 'CurrentValueController';
     $currentValueModuleName = 'currentValue';
 
-    Route::post('/current-value/update/{currentValue}', $currentValueController . '@update')->name('update.current_value');
-    Route::delete('/current-value/delete/{currentValue}', $currentValueController . '@destroy')->name('delete.current_value');
+    Route::post('/current-value/update/{currentValue}', $currentValueController . '@update')->name('update.current_value')->middleware(['auth:admin', 'permission:' . getPermissionKey('asset', 'update', true)]);
+    Route::delete('/current-value/delete/{currentValue}', $currentValueController . '@destroy')->name('delete.current_value')->middleware(['auth:admin', 'permission:' . getPermissionKey('asset', 'update', true)]);
 
 
     $investmentController = 'InvestmentController';

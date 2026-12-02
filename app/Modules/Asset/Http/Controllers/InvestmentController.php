@@ -106,7 +106,7 @@ class InvestmentController extends BaseController
             ];
             $this->baseData['assets'] = Asset::visibleTo(auth()->user()->getAuthIdentifier())->get();
             if ($request->get('id')) {
-                $rental = Investment::findOrFail($request->get('id'));
+                $rental = Investment::where('asset_id', $assetId)->findOrFail($request->get('id'));
 
                 $this->baseData['item'] = $rental;
             }
@@ -142,7 +142,7 @@ class InvestmentController extends BaseController
         }
 
         if (isset($request->id)) {
-            $investment = Investment::where('id', $request->id)->first();
+            $investment = Investment::where('id', $request->id)->where('asset_id', $assetId)->firstOrFail();
 
             if ($request->hasFile('attachment')) {
                 if ($investment->attachment && Storage::disk('public')->exists($investment->attachment)) {
@@ -286,7 +286,7 @@ class InvestmentController extends BaseController
     public function destroy(Request $request)
     {
         try {
-            $investment = Investment::findOrFail($request->get('id'));
+            $investment = Investment::where('asset_id', $request->route('asset'))->findOrFail($request->get('id'));
 
             if ($investment->status == 'Renovation') {
                 $currentValue = CurrentValue::where('asset_id', $investment->asset_id)->orderBy('id', 'desc')->first();

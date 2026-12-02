@@ -84,7 +84,7 @@ class RouteServiceProvider extends ServiceProvider
     protected function mapLeadsRoutes()
     {
         Route::group([
-            'middleware' => 'web',
+            'middleware' => ['web', 'auth:admin'],
             'namespace'  => $this->namespace,
         ], function ($router) {
             require module_path('lead', 'Routes/lead.php', 'app');
@@ -94,7 +94,7 @@ class RouteServiceProvider extends ServiceProvider
     protected function mapSalesRoutes()
     {
         Route::group([
-            'middleware' => 'web',
+            'middleware' => ['web', 'auth:admin'],
             'namespace'  => $this->namespace,
         ], function ($router) {
             require module_path('lead', 'Routes/sale.php', 'app');

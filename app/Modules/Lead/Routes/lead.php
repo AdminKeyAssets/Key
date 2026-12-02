@@ -15,8 +15,8 @@ Route::prefix('lead')->name('lead.')->group(function () {
 //    //Save
     Route::post('/store', $controller . '@store')->name('store')->middleware(['permission:' . getPermissionKey($moduleName, 'create', true)]);
     Route::post('/status-update/{id?}', $controller . '@storeStatus')->name('store.status')->middleware(['permission:' . getPermissionKey($moduleName, 'create', true)]);
-    Route::post('/add', $controller . '@storeWeb')->name('store.web');
-    Route::get('/prefixes', $controller . '@prefixes')->name('prefixes');
+    Route::post('/add', $controller . '@storeWeb')->name('store.web')->withoutMiddleware('auth:admin');
+    Route::get('/prefixes', $controller . '@prefixes')->name('prefixes')->withoutMiddleware('auth:admin');
 //    // Delete
     Route::post('/delete', $controller . '@destroy')->name('delete')->middleware(['permission:' . getPermissionKey($moduleName, 'delete', true)]);
 
@@ -51,11 +51,11 @@ Route::prefix('lead')->name('lead.')->group(function () {
     $commentController = 'LeadCommentController';
     $commentModuleName = 'lead_comment';
 
-    Route::get('/{lead}/comments', $commentController . '@index')->name('comments.list');
+    Route::get('/{lead}/comments', $commentController . '@index')->name('comments.list')->middleware(['permission:' . getPermissionKey('lead', 'view', true)]);
     //Save
-    Route::post('/{lead}/comments', $commentController . '@store')->name('comments.store');
+    Route::post('/{lead}/comments', $commentController . '@store')->name('comments.store')->middleware(['permission:' . getPermissionKey('lead', 'update', true)]);
     // Delete
-    Route::post('/{lead}/comments/delete/{id?}', $commentController . '@destroy')->name('lead.comments.delete');
+    Route::post('/{lead}/comments/delete/{id?}', $commentController . '@destroy')->name('lead.comments.delete')->middleware(['permission:' . getPermissionKey('lead', 'update', true)]);
 
 });
 

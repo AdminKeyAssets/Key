@@ -4,6 +4,7 @@ namespace App\Modules\Asset\Http\Controllers;
 
 use App\Modules\Admin\Http\Controllers\BaseController;
 use App\Modules\Admin\Models\User\Investor;
+use App\Modules\Asset\Models\Asset;
 use App\Modules\Asset\Models\CurrentValue;
 use App\Modules\Asset\Models\Payment;
 use App\Modules\Asset\Models\Rental;
@@ -24,25 +25,23 @@ class CurrentValueController extends BaseController
 
     public function update(Request $request, $id)
     {
+        $currentValue = $this->findAccessible($id);
+
         $validatedData = $request->validate([
             'value' => 'required',
+            'attachment' => is_string($request->attachment)
+                ? ['nullable', 'string']
+                : ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png,webp,doc,docx,xls,xlsx', 'max:20480'],
         ]);
+        unset($validatedData['attachment']);
 
-        $currentValue = CurrentValue::findOrFail($id);
-
-        if ($request->has('attachment')) {
-            if (gettype($request->attachment) == 'string') {
-                $path = $request->attachment;
-            }
-            else{
-                Storage::disk('public')->delete($currentValue->attachment);
-                $originalFileName = time() . '_' . $request->attachment->getClientOriginalName();
-                $path = $request->attachment->storeAs('uploads', $originalFileName, 'public');
-                $path = Storage::url($path);
-            }
-
-            $validatedData['attachment'] = $path;
+        if ($request->hasFile('attachment')) {
+            Storage::disk('public')->delete($currentValue->attachment);
+            $originalFileName = time() . '_' . $request->attachment->getClientOriginalName();
+            $path = $request->attachment->storeAs('uploads', $originalFileName, 'public');
+            $validatedData['attachment'] = Storage::url($path);
         }
+
         $currentValue->update($validatedData);
         return response()->json(['message' => 'Current Value updated successfully', 'data' => $currentValue->toArray()], 200);
     }
@@ -50,7 +49,7 @@ class CurrentValueController extends BaseController
     // Delete a current value
     public function destroy($id)
     {
-        $currentValue = CurrentValue::findOrFail($id);
+        $currentValue = $this->findAccessible($id);
         if ($currentValue->attachment) {
             Storage::disk('public')->delete($currentValue->attachment);
         }
@@ -58,5 +57,13 @@ class CurrentValueController extends BaseController
         $currentValue->delete();
 
         return response()->json(['message' => 'Current Value deleted successfully'], 200);
+    }
+
+    private function findAccessible($id): CurrentValue
+    {
+        $currentValue = CurrentValue::findOrFail($id);
+        abort_unless(Asset::accessibleBy(auth()->user())->whereKey($currentValue->asset_id)->exists(), 404);
+
+        return $currentValue;
     }
 }

@@ -132,7 +132,7 @@ class RentalPaymentsHistoryController extends BaseController
             $this->baseData['totalAmountToPay'] = $totalRentals - $existingPayments;
 
             if ($request->get('id')) {
-                $rental = RentalPaymentsHistory::findOrFail($request->get('id'));
+                $rental = RentalPaymentsHistory::where('asset_id', $assetId)->findOrFail($request->get('id'));
                 $this->baseData['item'] = $rental;
             }
         } catch (\Exception $ex) {
@@ -154,7 +154,7 @@ class RentalPaymentsHistoryController extends BaseController
 
         // Check if updating an existing payment.
         if (isset($request->id)) {
-            $paymentHistory = RentalPaymentsHistory::findOrFail($request->id);
+            $paymentHistory = RentalPaymentsHistory::where('asset_id', $assetId)->findOrFail($request->id);
             // Sum of all payments minus the payment we're about to update.
             $existingPayments = RentalPaymentsHistory::where('asset_id', $assetId)->where('status', 1)->sum('amount') - $paymentHistory->amount;
 
@@ -209,7 +209,7 @@ class RentalPaymentsHistoryController extends BaseController
         $path = null;
 
         if (isset($request->id)) {
-            $paymentHistory = RentalPaymentsHistory::findOrFail($request->id);
+            $paymentHistory = RentalPaymentsHistory::where('asset_id', $assetId)->findOrFail($request->id);
             $oldAmount = $paymentHistory->amount;
 
             if ($request->hasFile('attachment')) {
@@ -376,7 +376,7 @@ class RentalPaymentsHistoryController extends BaseController
     public function destroy(Request $request, $assetId)
     {
         try {
-            $paymentHistory = RentalPaymentsHistory::findOrFail($request->get('id'));
+            $paymentHistory = RentalPaymentsHistory::where('asset_id', $assetId)->findOrFail($request->get('id'));
             $amount = $paymentHistory->amount;
             $asset = $paymentHistory->asset;
             $paymentHistory->delete();

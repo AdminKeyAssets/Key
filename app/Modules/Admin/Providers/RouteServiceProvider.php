@@ -195,7 +195,7 @@ class RouteServiceProvider extends ServiceProvider
     protected function mapEmailTemplateRoutes()
     {
         Route::group([
-            'middleware' => 'web',
+            'middleware' => ['web', 'auth:admin'],
             'namespace'  => $this->namespace,
         ], function ($router) {
             require module_path('admin', 'Routes/email_template.php', 'app');

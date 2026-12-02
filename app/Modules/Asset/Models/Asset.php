@@ -3,6 +3,7 @@
 namespace App\Modules\Asset\Models;
 
 use App\Modules\Admin\Models\User\Admin;
+use App\Modules\Admin\Models\User\Developer;
 use App\Modules\Admin\Models\User\Investor;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -155,5 +156,23 @@ class Asset extends Model
         return $query->where(fn (Builder $q) => $q
             ->where($q->qualifyColumn('admin_id'), $adminId)
             ->orWhere($q->qualifyColumn('manager_id'), $adminId));
+    }
+
+    public function scopeAccessibleBy(Builder $query, $user): Builder
+    {
+        if ($user instanceof Admin) {
+            return $user->hasRole('administrator') ? $query : $query->visibleTo($user->id);
+        }
+
+        if ($user instanceof Investor) {
+            return $query->whereHas('investors', fn (Builder $q) => $q->whereKey($user->id));
+        }
+
+        if ($user instanceof Developer) {
+            return $query->where($query->qualifyColumn('developer_access'), 1)
+                ->whereIn($query->qualifyColumn('project_name'), $user->assets()->select('asset_name'));
+        }
+
+        return $query->whereRaw('1 = 0');
     }
 }

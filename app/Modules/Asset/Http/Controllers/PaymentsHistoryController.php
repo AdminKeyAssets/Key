@@ -170,7 +170,7 @@ class PaymentsHistoryController extends BaseController
         // Calculate the current sum of payment histories and check for overpayment.
         if (isset($request->id)) {
             // If updating an existing payment, subtract its current amount.
-            $paymentHistory = PaymentsHistory::where('id', $request->id)->first();
+            $paymentHistory = PaymentsHistory::where('id', $request->id)->where('asset_id', $assetId)->firstOrFail();
             $existingPayments = PaymentsHistory::where('asset_id', $assetId)->sum('amount') - $paymentHistory->amount;
             $sumPayments = $existingPayments + $request->amount;
 
@@ -217,7 +217,7 @@ class PaymentsHistoryController extends BaseController
         $path = null;
 
         if (isset($request->id)) {
-            $paymentHistory = PaymentsHistory::where('id', $request->id)->first();
+            $paymentHistory = PaymentsHistory::where('id', $request->id)->where('asset_id', $assetId)->firstOrFail();
             $oldAmount = $paymentHistory->amount;
 
             if ($request->hasFile('attachment')) {
@@ -350,7 +350,7 @@ class PaymentsHistoryController extends BaseController
     public function destroy(Request $request, $assetId)
     {
         try {
-            $paymentHistory = PaymentsHistory::findOrFail($request->get('id'));
+            $paymentHistory = PaymentsHistory::where('asset_id', $assetId)->findOrFail($request->get('id'));
             $amount = $paymentHistory->amount;
             $asset = $paymentHistory->asset;
             $paymentHistory->delete();

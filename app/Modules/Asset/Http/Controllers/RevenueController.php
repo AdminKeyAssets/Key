@@ -803,7 +803,10 @@ class RevenueController extends BaseController
 
     public function deleteRental(Request $request, $tenantId)
     {
-        Tenant::where('id', $tenantId)->delete();
+        $tenant = Tenant::findOrFail($tenantId);
+        abort_unless(Asset::accessibleBy(auth()->user())->whereKey($tenant->asset_id)->exists(), 404);
+
+        $tenant->delete();
         RentalPaymentsHistory::where('tenant_id', $tenantId)->delete();
 
         return ServiceResponse::jsonNotification('Deleted successfully', 200, $this->baseData);

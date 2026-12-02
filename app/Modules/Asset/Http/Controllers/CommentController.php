@@ -176,7 +176,7 @@ class CommentController extends BaseController
     public function destroy(Request $request, $assetId, $commentId)
     {
         try {
-            Comment::findOrFail($commentId)->delete();
+            Comment::where('asset_id', $assetId)->findOrFail($commentId)->delete();
 
 
         } catch (\Exception $ex) {
@@ -202,13 +202,15 @@ class CommentController extends BaseController
      */
     public function read($commentId)
     {
-        $comment = Comment::where('id', $commentId)->first();
+        $comment = Comment::findOrFail($commentId);
         $assetId = $comment->asset_id;
         $user = auth('investor')->user();
 
         if (!$user) {
             $user = auth('admin')->user();
         }
+
+        abort_unless(Asset::accessibleBy($user)->whereKey($assetId)->exists(), 404);
 
         $comments = Comment::where('asset_id', $assetId);
         $route = route('asset.view', [$assetId]);
