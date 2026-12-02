@@ -18,19 +18,3 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth:admin', 'role:administ
         ->name('admin.log.show');
 
 });
-
-
-Route::group([
-    'prefix' => 'admin',
-    'namespace' => 'Admin',
-    'middleware' => ['auth:admin'],
-], function () {
-
-    /**
-     * Admin Dashboard page.
-     */
-    Route::get('dashboard', 'DashboardController@index')
-        ->name('admin.dashboard');
-
-});
-

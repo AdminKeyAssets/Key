@@ -320,47 +320,6 @@ class DeveloperController extends BaseController
         return ServiceResponse::jsonNotification(__('Asset List'), 200, $this->baseData);
     }
 
-    public function developerAssetsInvestors(Request $request)
-    {
-        $assetName = $request->asset;
-        $developerId = $request->developer_id;
-        $developer = Developer::where('id', $developerId)->first();
-        $assets = Asset::where('developer_access', 1)
-            ->where('project_name', $assetName)
-            ->get();
-        $investorsArray = [];
-        foreach ($assets as $asset) {
-            $investors = $asset->investors;
-            foreach ($investors as $investor) {
-                $investorName = $investor->name . ' ' . $investor->surname;
-                if (!in_array($investorName, $investorsArray))
-                    $investorsArray[] = $investorName;
-            }
-        }
-
-        $this->baseData['investors'] = $investorsArray;
-
-        return ServiceResponse::jsonNotification(__('Investor List'), 200, $this->baseData);
-    }
-
-    public function updateAssets(Request $request)
-    {
-        $developer = Developer::find($request->developer_id);
-
-        $developer->assets()->delete();
-        foreach ($request->assets as $asset) {
-            $developer->assets()->create(['asset_name' => $asset]);
-        }
-
-        $this->baseData['assets'] = $developer->assets()
-            ->orderBy('asset_name')
-            ->pluck('asset_name')
-            ->toArray();
-
-        return ServiceResponse::jsonNotification(__('Assets updated successfully'), 200, $this->baseData);
-
-    }
-
     public function developerManagers()
     {
         $user = \auth()->user();

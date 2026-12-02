@@ -114,14 +114,6 @@ class News extends Model implements \OwenIt\Auditing\Contracts\Auditable
     }
 
     /**
-     * Check if news is read by specific investor
-     */
-    public function isReadByInvestor($investorId)
-    {
-        return $this->readByInvestors()->where('investor_id', $investorId)->exists();
-    }
-
-    /**
      * Mark news as read by investor
      */
     public function markAsReadByInvestor($investorId)

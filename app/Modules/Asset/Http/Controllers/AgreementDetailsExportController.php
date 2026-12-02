@@ -2,13 +2,10 @@
 
 namespace App\Modules\Asset\Http\Controllers;
 
-use App\Modules\Admin\Exports\AgreementDetailsExport;
 use App\Modules\Admin\Http\Controllers\BaseController;
 use App\Modules\Asset\Models\Asset;
-use App\Modules\Admin\Models\User\Investor;
 use Illuminate\Http\Request;
 use PDF;
-use Illuminate\Support\Facades\Storage;
 
 class AgreementDetailsExportController extends BaseController
 {

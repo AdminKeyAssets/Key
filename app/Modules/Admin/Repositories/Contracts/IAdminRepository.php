@@ -21,28 +21,4 @@ interface IAdminRepository extends IBaseRepository
      */
     public function updateProfile($request, $user);
 
-    /**
-     * @param $params
-     * @return mixed
-     */
-    public function filterData($params);
-
-    /**
-     * @param $data
-     * @param $sort
-     * @return mixed
-     */
-    public function sortData($data,$sort);
-
-    /**
-     * @param $user
-     * @return mixed
-     */
-    public function setUser($user);
-
-    /**
-     * @return mixed
-     */
-    public function getAllPermissions();
-
 }

@@ -16,13 +16,10 @@ use App\Modules\Asset\Models\RentalPaymentsHistory;
 use App\Modules\Asset\Models\Tenant;
 use App\Utilities\ServiceResponse;
 use Carbon\Carbon;
-use DB;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Routing\Redirector;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 use Maatwebsite\Excel\Facades\Excel;
@@ -408,29 +405,6 @@ class RentalPaymentsHistoryController extends BaseController
         }
 
         return ServiceResponse::jsonNotification('Deleted successfully', 200, $this->baseData);
-    }
-
-    public function calculateRentalCost($price, $fromDate, $toDate)
-    {
-        $from = Carbon::parse($fromDate);
-        $to = Carbon::parse($toDate);
-
-        $totalMonths = ($to->year - $from->year) * 12 + ($to->month - $from->month);
-
-        $dayDifference = $to->day - $from->day;
-
-        $daysInFromMonth = $from->daysInMonth;
-
-        if ($dayDifference < 0) {
-            $totalMonths -= 1;
-            $fractionOfMonth = ($dayDifference + $daysInFromMonth) / $daysInFromMonth;
-        } else {
-            $fractionOfMonth = $dayDifference / $to->daysInMonth;
-        }
-
-        $exactMonthDifference = $totalMonths + $fractionOfMonth;
-
-        return $price * $exactMonthDifference;
     }
 
     public function export(Request $request, $assetId)

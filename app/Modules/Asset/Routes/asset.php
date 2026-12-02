@@ -119,11 +119,6 @@ Route::prefix('assets')->name('asset.')->group(function () {
     Route::post('/{asset}/renovation/store', $renovationPaymentsController . '@store')->name('renovation.store')->middleware(['permission:' . getPermissionKey($renovationPaymentsModuleName, 'create', true)]);
     // Delete
     Route::post('/{asset}/renovation/delete', $renovationPaymentsController . '@destroy')->name('renovation.delete')->middleware(['permission:' . getPermissionKey($renovationPaymentsModuleName, 'delete', true)]);
-    //Export renovations
-    Route::get('/{asset}/renovation/export', $renovationPaymentsController . '@export')
-        ->name('export')->middleware(['auth:admin,investor']);
-    Route::get('/{asset}/renovation-payments-history/export', $renovationPaymentsController . '@exportHistory')
-        ->name('export.history')->middleware(['auth:admin,investor']);
 
 
     $revenueController = 'RevenueController';

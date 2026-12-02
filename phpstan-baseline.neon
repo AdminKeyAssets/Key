@@ -163,30 +163,6 @@ parameters:
 			path: app/Modules/Admin/Exports/AdminsExport.php
 
 		-
-			message: '#^Constant undefined not found\.$#'
-			identifier: constant.notFound
-			count: 1
-			path: app/Modules/Admin/Exports/AgreementDetailsExport.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Asset\\Models\\Payment\:\:\$left_amount\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Admin/Exports/DeptStatementExport.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Asset\\Models\\Payment\:\:\$number\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Admin/Exports/DeptStatementExport.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Asset\\Models\\Payment\:\:\$payment_date\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Admin/Exports/DeptStatementExport.php
-
-		-
 			message: '#^Access to an undefined property App\\Modules\\Asset\\Models\\Asset\:\:\$agreement_status\.$#'
 			identifier: property.notFound
 			count: 1
@@ -425,18 +401,6 @@ parameters:
 			identifier: property.notFound
 			count: 1
 			path: app/Modules/Admin/Exports/PaymentScheduleExport.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Asset\\Models\\RenovationPayment\:\:\$amount\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Admin/Exports/RenovationPaymentScheduleExport.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Asset\\Models\\RenovationPayment\:\:\$payment_date\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Admin/Exports/RenovationPaymentScheduleExport.php
 
 		-
 			message: '#^Access to an undefined property App\\Modules\\Asset\\Models\\RentalPaymentsHistory\:\:\$amount\.$#'
@@ -703,12 +667,6 @@ parameters:
 			path: app/Modules/Admin/Exports/SalesExport.php
 
 		-
-			message: '#^Method App\\Modules\\Admin\\Http\\Controllers\\Admin\\DashboardController\:\:index\(\) should return Illuminate\\Http\\Response but returns Illuminate\\View\\View\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Modules/Admin/Http/Controllers/Admin/DashboardController.php
-
-		-
 			message: '#^Access to an undefined property App\\Modules\\Admin\\Models\\User\\Investor\:\:\$is_archived\.$#'
 			identifier: property.notFound
 			count: 1
@@ -757,12 +715,6 @@ parameters:
 			path: app/Modules/Admin/Http/Controllers/Auth/LoginController.php
 
 		-
-			message: '#^Access to an undefined property App\\Modules\\Admin\\Http\\Controllers\\BaseController\:\:\$setHeader\.$#'
-			identifier: property.notFound
-			count: 3
-			path: app/Modules/Admin/Http/Controllers/BaseController.php
-
-		-
 			message: '#^PHPDoc tag @var has invalid value \(\$repository IBaseRepository\)\: Unexpected token "\$repository", expected type at offset 16 on line 2$#'
 			identifier: phpDoc.parseError
 			count: 1
@@ -783,7 +735,7 @@ parameters:
 		-
 			message: '#^Access to an undefined property App\\Modules\\Admin\\Models\\News\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Modules\\Admin\\Models\\News\>\:\:\$investors\.$#'
 			identifier: property.notFound
-			count: 3
+			count: 2
 			path: app/Modules/Admin/Http/Controllers/NewsController.php
 
 		-
@@ -825,7 +777,7 @@ parameters:
 		-
 			message: '#^Relation ''admin'' is not found in App\\Modules\\Admin\\Models\\News model\.$#'
 			identifier: larastan.relationExistence
-			count: 4
+			count: 3
 			path: app/Modules/Admin/Http/Controllers/NewsController.php
 
 		-
@@ -843,13 +795,13 @@ parameters:
 		-
 			message: '#^Relation ''images'' is not found in App\\Modules\\Admin\\Models\\News model\.$#'
 			identifier: larastan.relationExistence
-			count: 5
+			count: 2
 			path: app/Modules/Admin/Http/Controllers/NewsController.php
 
 		-
 			message: '#^Relation ''investors'' is not found in App\\Modules\\Admin\\Models\\News model\.$#'
 			identifier: larastan.relationExistence
-			count: 7
+			count: 4
 			path: app/Modules/Admin/Http/Controllers/NewsController.php
 
 		-
@@ -861,7 +813,7 @@ parameters:
 		-
 			message: '#^Relation ''manager'' is not found in App\\Modules\\Admin\\Models\\News model\.$#'
 			identifier: larastan.relationExistence
-			count: 4
+			count: 3
 			path: app/Modules/Admin/Http/Controllers/NewsController.php
 
 		-
@@ -889,69 +841,15 @@ parameters:
 			path: app/Modules/Admin/Http/Controllers/User/DeveloperController.php
 
 		-
-			message: '#^Access to an undefined property App\\Modules\\Asset\\Models\\Asset\:\:\$investors\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Admin/Http/Controllers/User/DeveloperController.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Admin\\Models\\User\\Investor\:\:\$admin_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Admin/Http/Controllers/User/InvestorController.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Admin\\Models\\User\\Investor\:\:\$passport\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Modules/Admin/Http/Controllers/User/InvestorController.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Admin\\Models\\User\\Investor\:\:\$profile_picture\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Modules/Admin/Http/Controllers/User/InvestorController.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Admin\\Models\\User\\Investor\:\:\$service_agreement\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Modules/Admin/Http/Controllers/User/InvestorController.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Admin\\Models\\User\\Investor\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Modules\\Admin\\Models\\User\\Investor\>\:\:\$is_archived\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Modules/Admin/Http/Controllers/User/InvestorController.php
-
-		-
 			message: '#^Access to an undefined property App\\Modules\\Asset\\Models\\Asset\:\:\$is_archived\.$#'
 			identifier: property.notFound
 			count: 2
 			path: app/Modules/Admin/Http/Controllers/User/InvestorController.php
 
 		-
-			message: '#^Relation ''admin'' is not found in App\\Modules\\Admin\\Models\\User\\Investor model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Modules/Admin/Http/Controllers/User/InvestorController.php
-
-		-
-			message: '#^Relation ''assets'' is not found in App\\Modules\\Admin\\Models\\User\\Investor model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Modules/Admin/Http/Controllers/User/InvestorController.php
-
-		-
 			message: '#^Relation ''investors'' is not found in App\\Modules\\Asset\\Models\\Asset model\.$#'
 			identifier: larastan.relationExistence
 			count: 5
-			path: app/Modules/Admin/Http/Controllers/User/InvestorController.php
-
-		-
-			message: '#^Variable \$oldAdminId might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
 			path: app/Modules/Admin/Http/Controllers/User/InvestorController.php
 
 		-
@@ -1027,15 +925,9 @@ parameters:
 			path: app/Modules/Admin/Http/Controllers/User/RoleController.php
 
 		-
-			message: '#^Access to an undefined property App\\Modules\\Admin\\Models\\User\\Admin\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Modules\\Admin\\Models\\User\\Admin\>\:\:\$investors\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Admin/Http/Controllers/User/UserController.php
-
-		-
 			message: '#^Call to an undefined method App\\Modules\\Admin\\Repositories\\Contracts\\IAdminRepository\:\:find\(\)\.$#'
 			identifier: method.notFound
-			count: 2
+			count: 1
 			path: app/Modules/Admin/Http/Controllers/User/UserController.php
 
 		-
@@ -1069,24 +961,6 @@ parameters:
 			path: app/Modules/Admin/Models/News.php
 
 		-
-			message: '#^PHPDoc tag @property has invalid value \(mixed src\)\: Unexpected token "src", expected variable at offset 67 on line 4$#'
-			identifier: phpDoc.parseError
-			count: 1
-			path: app/Modules/Admin/Models/Statics/File.php
-
-		-
-			message: '#^PHPDoc type array of property App\\Modules\\Admin\\Models\\Statics\\File\:\:\$casts is not covariant with PHPDoc type array\<string, string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$casts\.$#'
-			identifier: property.phpDocType
-			count: 1
-			path: app/Modules/Admin/Models/Statics/File.php
-
-		-
-			message: '#^PHPDoc type array of property App\\Modules\\Admin\\Models\\Statics\\File\:\:\$fillable is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$fillable\.$#'
-			identifier: property.phpDocType
-			count: 1
-			path: app/Modules/Admin/Models/Statics/File.php
-
-		-
 			message: '#^PHPDoc type array of property App\\Modules\\Admin\\Models\\User\\Admin\:\:\$appends is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$appends\.$#'
 			identifier: property.phpDocType
 			count: 1
@@ -1105,12 +979,6 @@ parameters:
 			path: app/Modules/Admin/Models/User/Admin.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$permissions\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Modules/Admin/Repositories/Eloquent/AdminRepository.php
-
-		-
 			message: '#^Call to an undefined method App\\Modules\\Admin\\Repositories\\Eloquent\\AdminRepository\:\:create\(\)\.$#'
 			identifier: method.notFound
 			count: 1
@@ -1121,60 +989,6 @@ parameters:
 			identifier: method.notFound
 			count: 1
 			path: app/Modules/Admin/Repositories/Eloquent/AdminRepository.php
-
-		-
-			message: '#^Call to an undefined static method App\\Modules\\Admin\\Models\\User\\Admin\:\:filter\(\)\.$#'
-			identifier: staticMethod.notFound
-			count: 1
-			path: app/Modules/Admin/Repositories/Eloquent/AdminRepository.php
-
-		-
-			message: '#^Call to an undefined static method App\\Modules\\Admin\\Models\\User\\Admin\:\:sort\(\)\.$#'
-			identifier: staticMethod.notFound
-			count: 1
-			path: app/Modules/Admin/Repositories/Eloquent/AdminRepository.php
-
-		-
-			message: '#^Method App\\Modules\\Admin\\Repositories\\Eloquent\\AdminRepository\:\:sortData\(\) has invalid return type App\\Modules\\Admin\\Repositories\\Eloquent\\Builder\.$#'
-			identifier: class.notFound
-			count: 1
-			path: app/Modules/Admin/Repositories/Eloquent/AdminRepository.php
-
-		-
-			message: '#^Call to an undefined method App\\Modules\\Admin\\Repositories\\Eloquent\\FileRepository\:\:create\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Modules/Admin/Repositories/Eloquent/FileRepository.php
-
-		-
-			message: '#^PHPDoc tag @property has invalid value \(UploadedFile uploadedFile\)\: Unexpected token "uploadedFile", expected variable at offset 30 on line 2$#'
-			identifier: phpDoc.parseError
-			count: 1
-			path: app/Modules/Admin/Repositories/Eloquent/FileRepository.php
-
-		-
-			message: '#^PHPDoc tag @var has invalid value \(\$img \\Intervention\\Image\\Image\)\: Unexpected token "\$img", expected type at offset 9 on line 1$#'
-			identifier: phpDoc.parseError
-			count: 1
-			path: app/Modules/Admin/Repositories/Eloquent/FileRepository.php
-
-		-
-			message: '#^PHPDoc tag @var has invalid value \(\$type string\)\: Unexpected token "\$type", expected type at offset 9 on line 1$#'
-			identifier: phpDoc.parseError
-			count: 1
-			path: app/Modules/Admin/Repositories/Eloquent/FileRepository.php
-
-		-
-			message: '#^PHPDoc tag @var has invalid value \(\)\: Unexpected token "\\n     ", expected type at offset 15 on line 2$#'
-			identifier: phpDoc.parseError
-			count: 2
-			path: app/Modules/Admin/Repositories/Eloquent/FileRepository.php
-
-		-
-			message: '#^Property App\\Modules\\Admin\\Repositories\\Eloquent\\FileRepository\:\:\$src \(string\) does not accept bool\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: app/Modules/Admin/Repositories/Eloquent/FileRepository.php
 
 		-
 			message: '#^Call to an undefined method App\\Modules\\Admin\\Repositories\\Eloquent\\RoleRepository\:\:create\(\)\.$#'
@@ -1189,96 +1003,6 @@ parameters:
 			path: app/Modules/Admin/Repositories/Eloquent/RoleRepository.php
 
 		-
-			message: '#^Call to an undefined static method App\\Models\\Role\:\:Filter\(\)\.$#'
-			identifier: staticMethod.notFound
-			count: 1
-			path: app/Modules/Admin/Repositories/Eloquent/RoleRepository.php
-
-		-
-			message: '#^Call to an undefined static method App\\Models\\Role\:\:sort\(\)\.$#'
-			identifier: staticMethod.notFound
-			count: 1
-			path: app/Modules/Admin/Repositories/Eloquent/RoleRepository.php
-
-		-
-			message: '#^Method App\\Modules\\Admin\\Repositories\\Eloquent\\RoleRepository\:\:sortData\(\) has invalid return type App\\Modules\\Admin\\Repositories\\Eloquent\\Builder\.$#'
-			identifier: class.notFound
-			count: 1
-			path: app/Modules/Admin/Repositories/Eloquent/RoleRepository.php
-
-		-
-			message: '#^Access to constant STATUS_CHANGED on an unknown class App\\Modules\\Admin\\Models\\Statics\\Text\.$#'
-			identifier: class.notFound
-			count: 2
-			path: app/Modules/Admin/Services/Admin/TextService.php
-
-		-
-			message: '#^Access to constant STATUS_SAVED on an unknown class App\\Modules\\Admin\\Models\\Statics\\Text\.$#'
-			identifier: class.notFound
-			count: 3
-			path: app/Modules/Admin/Services/Admin/TextService.php
-
-		-
-			message: '#^Call to an undefined method App\\Modules\\Admin\\Services\\Admin\\TextService\:\:exportAllTranslations\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Modules/Admin/Services/Admin/TextService.php
-
-		-
-			message: '#^Call to static method firstOrCreate\(\) on an unknown class App\\Modules\\Admin\\Models\\Statics\\Text\.$#'
-			identifier: class.notFound
-			count: 1
-			path: app/Modules/Admin/Services/Admin/TextService.php
-
-		-
-			message: '#^Call to static method firstOrNew\(\) on an unknown class App\\Modules\\Admin\\Models\\Statics\\Text\.$#'
-			identifier: class.notFound
-			count: 2
-			path: app/Modules/Admin/Services/Admin/TextService.php
-
-		-
-			message: '#^Call to static method ofTranslatedGroup\(\) on an unknown class App\\Modules\\Admin\\Models\\Statics\\Text\.$#'
-			identifier: class.notFound
-			count: 4
-			path: app/Modules/Admin/Services/Admin/TextService.php
-
-		-
-			message: '#^Call to static method where\(\) on an unknown class App\\Modules\\Admin\\Models\\Statics\\Text\.$#'
-			identifier: class.notFound
-			count: 2
-			path: app/Modules/Admin/Services/Admin/TextService.php
-
-		-
-			message: '#^PHPDoc tag @property has invalid value \(Filesystem files\)\: Unexpected token "files", expected variable at offset 54 on line 3$#'
-			identifier: phpDoc.parseError
-			count: 1
-			path: app/Modules/Admin/Services/Admin/TextService.php
-
-		-
-			message: '#^PHPDoc tag @property has invalid value \(array config\)\: Unexpected token "config", expected variable at offset 23 on line 2$#'
-			identifier: phpDoc.parseError
-			count: 1
-			path: app/Modules/Admin/Services/Admin/TextService.php
-
-		-
-			message: '#^PHPDoc tag @var has invalid value \(\)\: Unexpected token "\\n     ", expected type at offset 15 on line 2$#'
-			identifier: phpDoc.parseError
-			count: 1
-			path: app/Modules/Admin/Services/Admin/TextService.php
-
-		-
-			message: '#^Method App\\Modules\\Admin\\Utilities\\LangFiles\:\:setArrayValue\(\) should return array but returns string\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Modules/Admin/Utilities/LangFiles.php
-
-		-
-			message: '#^Parameter &\$data by\-ref type of method App\\Modules\\Admin\\Utilities\\LangFiles\:\:setArrayValue\(\) expects array, string given\.$#'
-			identifier: parameterByRef.type
-			count: 1
-			path: app/Modules/Admin/Utilities/LangFiles.php
-
-		-
 			message: '#^Access to an undefined property App\\Modules\\Asset\\Models\\Asset\:\:\$agreement_status\.$#'
 			identifier: property.notFound
 			count: 1
@@ -1287,7 +1011,7 @@ parameters:
 		-
 			message: '#^Access to an undefined property App\\Modules\\Asset\\Models\\RenovationPayment\:\:\$amount\.$#'
 			identifier: property.notFound
-			count: 3
+			count: 2
 			path: app/Modules/Asset/Helpers/UpdateRenovationPaymentsHelper.php
 
 		-
@@ -1311,7 +1035,7 @@ parameters:
 		-
 			message: '#^Access to an undefined property App\\Modules\\Asset\\Models\\RentalPaymentsHistory\:\:\$applied_to_months\.$#'
 			identifier: property.notFound
-			count: 5
+			count: 4
 			path: app/Modules/Asset/Helpers/UpdateRentalPaymentsHelper.php
 
 		-
@@ -1333,18 +1057,6 @@ parameters:
 			path: app/Modules/Asset/Http/Controllers/AgreementDetailsExportController.php
 
 		-
-			message: '#^Variable \$investorEmails might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: app/Modules/Asset/Http/Controllers/AgreementDetailsExportController.php
-
-		-
-			message: '#^Variable \$investorPids might not be defined\.$#'
-			identifier: variable.undefined
-			count: 1
-			path: app/Modules/Asset/Http/Controllers/AgreementDetailsExportController.php
-
-		-
 			message: '#^Access to an undefined property App\\Modules\\Admin\\Models\\User\\Admin\:\:\$assigned\.$#'
 			identifier: property.notFound
 			count: 1
@@ -1359,7 +1071,7 @@ parameters:
 		-
 			message: '#^Access to an undefined property App\\Modules\\Admin\\Models\\User\\Investor\:\:\$admin\.$#'
 			identifier: property.notFound
-			count: 2
+			count: 1
 			path: app/Modules/Asset/Http/Controllers/AssetController.php
 
 		-
@@ -1387,18 +1099,6 @@ parameters:
 			path: app/Modules/Asset/Http/Controllers/AssetController.php
 
 		-
-			message: '#^Access to an undefined property App\\Modules\\Asset\\Models\\Asset\:\:\$flat_plan\.$#'
-			identifier: property.notFound
-			count: 3
-			path: app/Modules/Asset/Http/Controllers/AssetController.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Asset\\Models\\Asset\:\:\$floor_plan\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Asset/Http/Controllers/AssetController.php
-
-		-
 			message: '#^Access to an undefined property App\\Modules\\Asset\\Models\\Asset\:\:\$gallery\.$#'
 			identifier: property.notFound
 			count: 1
@@ -1407,7 +1107,7 @@ parameters:
 		-
 			message: '#^Access to an undefined property App\\Modules\\Asset\\Models\\Asset\:\:\$icon\.$#'
 			identifier: property.notFound
-			count: 4
+			count: 2
 			path: app/Modules/Asset/Http/Controllers/AssetController.php
 
 		-
@@ -1425,13 +1125,7 @@ parameters:
 		-
 			message: '#^Access to an undefined property App\\Modules\\Asset\\Models\\Asset\:\:\$manager_id\.$#'
 			identifier: property.notFound
-			count: 4
-			path: app/Modules/Asset/Http/Controllers/AssetController.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Asset\\Models\\Asset\:\:\$ownership_certificate\.$#'
-			identifier: property.notFound
-			count: 2
+			count: 3
 			path: app/Modules/Asset/Http/Controllers/AssetController.php
 
 		-
@@ -1465,21 +1159,9 @@ parameters:
 			path: app/Modules/Asset/Http/Controllers/AssetController.php
 
 		-
-			message: '#^Access to an undefined property App\\Modules\\Asset\\Models\\Asset\:\:\$renovation_agreement\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Modules/Asset/Http/Controllers/AssetController.php
-
-		-
 			message: '#^Access to an undefined property App\\Modules\\Asset\\Models\\Asset\:\:\$renovation_status\.$#'
 			identifier: property.notFound
 			count: 1
-			path: app/Modules/Asset/Http/Controllers/AssetController.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Asset\\Models\\Asset\:\:\$rentalPaymentsHistories\.$#'
-			identifier: property.notFound
-			count: 2
 			path: app/Modules/Asset/Http/Controllers/AssetController.php
 
 		-
@@ -1533,23 +1215,11 @@ parameters:
 		-
 			message: '#^Access to an undefined property App\\Modules\\Asset\\Models\\CurrentValue\:\:\$current_value_attachment\.$#'
 			identifier: property.notFound
-			count: 3
+			count: 2
 			path: app/Modules/Asset/Http/Controllers/AssetController.php
 
 		-
 			message: '#^Access to an undefined property App\\Modules\\Asset\\Models\\CurrentValue\:\:\$value\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Asset/Http/Controllers/AssetController.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Asset\\Models\\Tenant\:\:\$passport\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Asset/Http/Controllers/AssetController.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Asset\\Models\\Tenant\:\:\$rent_agreement\.$#'
 			identifier: property.notFound
 			count: 1
 			path: app/Modules/Asset/Http/Controllers/AssetController.php
@@ -1645,12 +1315,6 @@ parameters:
 			path: app/Modules/Asset/Http/Controllers/AssetController.php
 
 		-
-			message: '#^Variable \$tenantData might not be defined\.$#'
-			identifier: variable.undefined
-			count: 4
-			path: app/Modules/Asset/Http/Controllers/AssetController.php
-
-		-
 			message: '#^Access to an undefined property App\\Modules\\Admin\\Models\\User\\Admin\|App\\Modules\\Admin\\Models\\User\\Developer\|App\\Modules\\Admin\\Models\\User\\Investor\|App\\User\:\:\$representative\.$#'
 			identifier: property.notFound
 			count: 1
@@ -1660,12 +1324,6 @@ parameters:
 			message: '#^Access to an undefined property App\\Modules\\Admin\\Models\\User\\Admin\|App\\Modules\\Admin\\Models\\User\\Developer\|App\\Modules\\Admin\\Models\\User\\Investor\|App\\User\:\:\$surname\.$#'
 			identifier: property.notFound
 			count: 2
-			path: app/Modules/Asset/Http/Controllers/CommentController.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Asset\\Models\\Comment\:\:\$asset_id\.$#'
-			identifier: property.notFound
-			count: 1
 			path: app/Modules/Asset/Http/Controllers/CommentController.php
 
 		-
@@ -1679,12 +1337,6 @@ parameters:
 			identifier: larastan.relationExistence
 			count: 6
 			path: app/Modules/Asset/Http/Controllers/CommentController.php
-
-		-
-			message: '#^Access to an undefined property App\\Modules\\Asset\\Models\\CurrentValue\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Modules\\Asset\\Models\\CurrentValue\>\:\:\$attachment\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Modules/Asset/Http/Controllers/CurrentValueController.php
 
 		-
 			message: '#^Access to an undefined property App\\Modules\\Asset\\Models\\Asset\:\:\$investors\.$#'
@@ -1791,13 +1443,13 @@ parameters:
 		-
 			message: '#^Relation ''asset'' is not found in App\\Modules\\Asset\\Models\\Payment model\.$#'
 			identifier: larastan.relationExistence
-			count: 3
+			count: 2
 			path: app/Modules/Asset/Http/Controllers/NotificationController.php
 
 		-
 			message: '#^Relation ''asset'' is not found in App\\Modules\\Asset\\Models\\Rental model\.$#'
 			identifier: larastan.relationExistence
-			count: 3
+			count: 2
 			path: app/Modules/Asset/Http/Controllers/NotificationController.php
 
 		-
@@ -2019,7 +1671,7 @@ parameters:
 		-
 			message: '#^Access to an undefined property App\\Modules\\Asset\\Models\\RentalPaymentsHistory\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Modules\\Asset\\Models\\RentalPaymentsHistory\>\:\:\$amount\.$#'
 			identifier: property.notFound
-			count: 3
+			count: 2
 			path: app/Modules/Asset/Http/Controllers/RentalPaymentsHistoryController.php
 
 		-
@@ -2115,7 +1767,7 @@ parameters:
 		-
 			message: '#^Access to an undefined property App\\Modules\\Asset\\Models\\Asset\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Modules\\Asset\\Models\\Asset\>\:\:\$total_price\.$#'
 			identifier: property.notFound
-			count: 6
+			count: 4
 			path: app/Modules/Asset/Http/Controllers/RevenueController.php
 
 		-
@@ -2143,12 +1795,6 @@ parameters:
 			path: app/Modules/Asset/Http/Controllers/RevenueController.php
 
 		-
-			message: '#^Access to an undefined property App\\Modules\\Asset\\Models\\Asset\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Modules\\Asset\\Models\\Asset\>\:\:\$project_name\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Modules/Asset/Http/Middleware/DeveloperAccess.php
-
-		-
 			message: '#^PHPDoc tag @param references unknown parameter\: \$investorId$#'
 			identifier: parameter.notFound
 			count: 1
@@ -2163,7 +1809,7 @@ parameters:
 		-
 			message: '#^Relation ''admin'' is not found in App\\Modules\\Lead\\Models\\LeadComment model\.$#'
 			identifier: larastan.relationExistence
-			count: 3
+			count: 1
 			path: app/Modules/Lead/Http/Controllers/LeadCommentController.php
 
 		-
@@ -2179,12 +1825,6 @@ parameters:
 			path: app/Modules/Lead/Http/Controllers/SaleController.php
 
 		-
-			message: '#^Access to an undefined property App\\Modules\\Lead\\Models\\Sale\:\:\$attachment\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Modules/Lead/Http/Controllers/SaleController.php
-
-		-
 			message: '#^PHPDoc type array of property App\\Providers\\AuthServiceProvider\:\:\$policies is not covariant with PHPDoc type array\<class\-string, class\-string\> of overridden property Illuminate\\Foundation\\Support\\Providers\\AuthServiceProvider\:\:\$policies\.$#'
 			identifier: property.phpDocType
 			count: 1
@@ -2195,24 +1835,6 @@ parameters:
 			identifier: property.phpDocType
 			count: 1
 			path: app/Providers/EventServiceProvider.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:AdminFilters\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Repositories/Eloquent/BaseRepository.php
-
-		-
-			message: '#^PHPDoc tag @property has invalid value \(user\)\: Unexpected token "\\n ", expected variable at offset 22 on line 2$#'
-			identifier: phpDoc.parseError
-			count: 1
-			path: app/Repositories/Eloquent/BaseRepository.php
-
-		-
-			message: '#^PHPDoc tag @var has invalid value \(\)\: Unexpected token "\\n     ", expected type at offset 15 on line 2$#'
-			identifier: phpDoc.parseError
-			count: 1
-			path: app/Repositories/Eloquent/BaseRepository.php
 
 		-
 			message: '#^PHPDoc type array of property App\\User\:\:\$casts is not covariant with PHPDoc type array\<string, string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$casts\.$#'
@@ -2232,8 +1854,3 @@ parameters:
 			count: 1
 			path: app/User.php
 
-		-
-			message: '#^PHPDoc tag @var has invalid value \(\$allModules Collection\)\: Unexpected token "\$allModules", expected type at offset 24 on line 2$#'
-			identifier: phpDoc.parseError
-			count: 1
-			path: app/Utilities/ModuleHelper.php

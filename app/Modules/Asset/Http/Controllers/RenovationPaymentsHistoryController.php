@@ -4,30 +4,22 @@ namespace App\Modules\Asset\Http\Controllers;
 
 use App\Utilities\PublicUploads;
 use App\Modules\Asset\Http\Controllers\Concerns\LocksAsset;
-use App\Modules\Admin\Exports\PaymentHistoryExport;
-use App\Modules\Admin\Exports\PaymentScheduleExport;
-use App\Modules\Admin\Exports\RenovationPaymentScheduleExport;
 use App\Modules\Admin\Http\Controllers\BaseController;
-use App\Modules\Admin\Models\User\Admin;
 use App\Modules\Admin\Models\User\Investor;
-use App\Modules\Asset\Helpers\UpdatePaymentsHelper;
 use App\Modules\Asset\Helpers\UpdateRenovationPaymentsHelper;
 use App\Modules\Asset\Http\Requests\PaymentRequest;
 use App\Modules\Asset\Models\Asset;
 use App\Modules\Asset\Models\CurrentValue;
 use App\Modules\Asset\Models\Payment;
-use App\Modules\Asset\Models\PaymentsHistory;
 use App\Modules\Asset\Models\RenovationPayment;
 use App\Modules\Asset\Models\RenovationPaymentsHistory;
 use App\Utilities\ServiceResponse;
-use DB;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
-use Maatwebsite\Excel\Facades\Excel;
 use Exception;
 
 class RenovationPaymentsHistoryController extends BaseController
@@ -393,20 +385,5 @@ class RenovationPaymentsHistoryController extends BaseController
         if ($paid < $scheduled) {
             Asset::whereKey($assetId)->where('renovation_status', 'Completed')->update(['renovation_status' => 'In Progress']);
         }
-    }
-
-    public function export(Request $request, $assetId)
-    {
-        $filters = ['asset_id' => $assetId];
-
-        return Excel::download(new RenovationPaymentScheduleExport($filters), 'renovation_payments_schedule.xlsx');
-    }
-
-    public function exportHistory(Request $request, $assetId)
-    {
-
-        $filters = ['asset_id' => $assetId];
-
-        return Excel::download(new RenovationPaymentScheduleExport($filters), 'renovation_payments_history.xlsx');
     }
 }

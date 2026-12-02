@@ -53,7 +53,6 @@ class GuestAccessSmokeTest extends TestCase
     public static function protectedPageProvider(): array
     {
         $urls = [
-            'admin/dashboard',
             'admin/users',
             'admin/investors',
             'assets/list',

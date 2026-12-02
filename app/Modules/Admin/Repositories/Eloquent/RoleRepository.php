@@ -6,7 +6,6 @@ namespace App\Modules\Admin\Repositories\Eloquent;
 use App\Models\Role;
 use App\Modules\Admin\Repositories\Contracts\IRoleRepository;
 use App\Repositories\Eloquent\BaseRepository;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -33,25 +32,6 @@ class RoleRepository extends BaseRepository implements IRoleRepository
     )
     {
         parent::__construct($model);
-    }
-
-    /**
-     * @param $params
-     * @return mixed
-     */
-    public function filterData($params)
-    {
-        return Role::Filter($params);
-    }
-
-    /**
-     * @param $data
-     * @param $sort
-     * @return Builder
-     */
-    public function sortData($data,$sort)
-    {
-        return Role::sort($data, $sort);
     }
 
     /**

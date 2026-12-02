@@ -7,11 +7,8 @@ use App\Utilities\PublicUploads;
 use App\Modules\Admin\Models\User\Admin;
 use App\Modules\Admin\Repositories\Contracts\IAdminRepository;
 use App\Repositories\Eloquent\BaseRepository;
-use App\Services\MailService;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use DB;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 
 class AdminRepository extends BaseRepository implements IAdminRepository
@@ -26,20 +23,14 @@ class AdminRepository extends BaseRepository implements IAdminRepository
      * @var Request
      */
     protected $request;
-    public $mailService;
 
     /**
      * AdminRepository constructor.
      * @param Admin $model
      */
-    public function __construct
-    (
-        Admin       $model,
-        MailService $mailService
-    )
+    public function __construct(Admin $model)
     {
         parent::__construct($model);
-        $this->mailService = $mailService;
     }
 
     /**
@@ -120,12 +111,6 @@ class AdminRepository extends BaseRepository implements IAdminRepository
                 }
                 $data['profile_picture'] = $profilePicture;
                 $this->admin = $this->create($data);
-                $this->mailService->sendEmail(
-                    $data['email'],
-                    'KeyAsset Credentials',
-                    'Your email is: ' . $data['email'] .
-                    'Your password is: ' . $this->request->get('password')
-                );
             }
 
             if (!empty($request->get('roles'))) {
@@ -140,57 +125,6 @@ class AdminRepository extends BaseRepository implements IAdminRepository
             throw new \Exception($ex->getMessage(), 500);
         }
 
-    }
-
-    /**
-     * @param $user
-     * @return $this|mixed
-     */
-    public function setUser($user)
-    {
-        $this->admin = $user;
-        return $this;
-    }
-
-    /**
-     * @param $params
-     * @return mixed
-     */
-    public function filterData($params)
-    {
-        return Admin::filter($params);
-    }
-
-    /**
-     * @param $data
-     * @param $sort
-     * @return Builder
-     */
-    public function sortData($data, $sort)
-    {
-        return Admin::sort($data, $sort);
-    }
-
-    /**
-     * @return mixed
-     */
-    public function getAllPermissions()
-    {
-        $permissions = $this->admin->permissions;
-        $roles = $this->admin->roles;
-
-        foreach ($roles as $role) {
-
-            if (!$role->permissions->count()) {
-                continue;
-            }
-
-            foreach ($role->permissions as $perms) {
-                $permissions->push($perms);
-            }
-        }
-
-        return $permissions;
     }
 
 }

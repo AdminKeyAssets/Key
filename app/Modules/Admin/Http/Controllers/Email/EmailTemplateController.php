@@ -2,24 +2,16 @@
 
 namespace App\Modules\Admin\Http\Controllers\Email;
 
-use App\Modules\Admin\Exports\SalesExport;
 use App\Modules\Admin\Http\Controllers\BaseController;
 use App\Modules\Admin\Http\Requests\EmailTemplateRequest;
 use App\Modules\Admin\Models\EmailTemplate;
-use App\Modules\Admin\Models\User\Investor;
-use App\Modules\Asset\Models\Asset;
-use App\Modules\Lead\Http\Requests\SaleRequest;
-use App\Modules\Lead\Models\Sale;
 use App\Utilities\ServiceResponse;
-use DB;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 use Exception;
-use Maatwebsite\Excel\Facades\Excel;
 
 class EmailTemplateController extends BaseController
 {
@@ -139,24 +131,6 @@ class EmailTemplateController extends BaseController
         }
 
         return view($this->baseModuleName . $this->baseAdminViewName . $this->viewFolderName . '.edit', ServiceResponse::success($this->baseData));
-    }
-
-    /**
-     * @param $id
-     * @return Application|Factory|View
-     */
-    public function view($id = '')
-    {
-        try {
-            $this->baseData['routes']['create_form_data'] = route('template.create_data');
-
-            $this->baseData['id'] = $id;
-
-        } catch (\Exception $ex) {
-            return view($this->baseModuleName . $this->baseAdminViewName . $this->viewFolderName . '.view', ServiceResponse::error($ex->getMessage()));
-        }
-
-        return view($this->baseModuleName . $this->baseAdminViewName . $this->viewFolderName . '.view', ServiceResponse::success($this->baseData));
     }
 
     /**

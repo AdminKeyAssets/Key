@@ -73,8 +73,6 @@ class ExportsSmokeTest extends TestCase
             "assets/{$assetId}/dept-statement/export",
             "assets/{$assetId}/rental/export",
             "assets/{$assetId}/rental-payments-history/export",
-            "assets/{$assetId}/renovation/export",
-            "assets/{$assetId}/renovation-payments-history/export",
             "assets/revenues/{$assetId}/asset-value-history/export",
             "assets/revenues/{$assetId}/investments/export",
             "assets/revenues/{$assetId}/rentals/export",

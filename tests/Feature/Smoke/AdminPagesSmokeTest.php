@@ -40,7 +40,6 @@ class AdminPagesSmokeTest extends TestCase
     public static function adminPageProvider(): array
     {
         $urls = [
-            'admin/dashboard',
             'admin/profile',
             'admin/users',
             'admin/users/filter-options',

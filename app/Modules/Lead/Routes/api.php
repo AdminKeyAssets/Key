@@ -1,7 +1,6 @@
 <?php
 
 use App\Modules\Lead\Http\Controllers\LeadController;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 
@@ -15,10 +14,6 @@ use Illuminate\Support\Facades\Route;
 | is assigned the "api" middleware group. Enjoy building your API!
 |
 */
-
-Route::get('/lead', function (Request $request) {
-    // return $request->lead();
-})->middleware('auth:api');
 
 Route::post('/leads', [LeadController::class, 'storeApi'])->middleware('auth:api');
 

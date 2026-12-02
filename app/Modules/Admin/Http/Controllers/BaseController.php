@@ -2,10 +2,8 @@
 
 namespace App\Modules\Admin\Http\Controllers;
 
-use App\Repositories\IBaseRepository;
-use Illuminate\Http\Request;
-
 use App\Http\Controllers\Controller;
+use App\Repositories\IBaseRepository;
 
 class BaseController extends Controller
 {
@@ -65,9 +63,6 @@ class BaseController extends Controller
         $this->baseData['baseRouteName'] = 'admin';
         $this->baseData['locales'] = config('language_manager.locales');
         $this->baseData['default_locale'] = config('language_manager.default_locale');
-        $this->baseData['editor_config'] = config('editor.config');
-        $this->baseData['editor_config']['upload_editor'] = route('admin.file.upload_editor');
-        $this->baseData['file_upload_url'] = route('admin.file.upload');
         $this->baseData['per_page'] = 25;
     }
 

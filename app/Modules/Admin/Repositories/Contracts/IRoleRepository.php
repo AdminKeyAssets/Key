@@ -15,17 +15,4 @@ interface IRoleRepository extends IBaseRepository
      */
     public function saveData(Request $request);
 
-    /**
-     * @param $params
-     * @return mixed
-     */
-    public function filterData($params);
-
-    /**
-     * @param $data
-     * @param $sort
-     * @return mixed
-     */
-    public function sortData($data,$sort);
-
 }

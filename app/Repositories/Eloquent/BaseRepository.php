@@ -5,9 +5,6 @@ namespace App\Repositories\Eloquent;
 use App\Repositories\IBaseRepository;
 use Illuminate\Database\Eloquent\Model;
 
-/**
- * @property  user
- */
 class BaseRepository implements IBaseRepository
 {
 
@@ -15,11 +12,6 @@ class BaseRepository implements IBaseRepository
      * @var Model
      */
     protected $model;
-
-    /**
-     * @var
-     */
-    protected $user;
 
     /**
      * BaseRepository constructor.
@@ -61,23 +53,6 @@ class BaseRepository implements IBaseRepository
     {
         $this->model = $model;
         return $this;
-    }
-
-    /**
-     * @param $filter
-     * @return mixed
-     */
-    public function adminFilter($filter)
-    {
-        return $this->model->AdminFilters($filter);
-    }
-
-    /**
-     * @param $user
-     */
-    public function setUser($user)
-    {
-        $this->user = $user;
     }
 
 }
