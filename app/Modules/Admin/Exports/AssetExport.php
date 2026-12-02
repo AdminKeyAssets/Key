@@ -313,10 +313,10 @@ class AssetExport implements FromCollection, WithHeadings, WithEvents
                 'Name'              => $asset->project_name,
                 'City'              => $asset->city,
                 'Investor'          => $investors,
-                'Asset Type'        => $asset->flat_number
-                    ? $blockPrefix . $asset->type . ' N' . $asset->flat_number
+                'Asset Type'        => ($asset->type || $asset->flat_number)
+                    ? $blockPrefix . $asset->type . ($asset->flat_number ? ' N' . $asset->flat_number : '')
                     : '',
-                'Asset Size'        => $asset->flat_number
+                'Asset Size'        => $asset->area
                     ? $asset->area . ' sq.m'
                     : '',
                 'Agreement Status'  => $asset->agreement_status,
