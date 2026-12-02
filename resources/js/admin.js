@@ -142,6 +142,9 @@ Vue.component('admin-news-save-component', require('./base/admin/news/SaveNews')
 Vue.component('admin-news-view-component', require('./base/admin/news/ViewNews').default);
 Vue.component('admin-news-filter-component', require('./base/admin/news/partials/NewsFilters').default);
 
+//Settings
+Vue.component('admin-settings-form', require('./base/admin/setting/SettingsForm').default);
+
 //Investor Components
 Vue.component('investor-news-notification', require('./base/components/investor/InvestorNewsNotification').default);
 

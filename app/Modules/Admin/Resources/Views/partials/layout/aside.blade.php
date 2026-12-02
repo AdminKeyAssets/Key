@@ -1,3 +1,4 @@
+@php($newsEnabled = \App\Modules\Admin\Models\Setting::isEnabled('news'))
 <ul class="sidebar-nav">
     @can ( getPermissionKey('user', 'index', true))
         <li
@@ -59,6 +60,7 @@
                 <a href="{{route('asset.revenue.investor')}}"><i class="el-icon-house sidebar-nav-icon"></i>
                     <span class="sidebar-nav-mini-hide">Revenues</span></a>
             </li>
+            @if($newsEnabled)
             <li class="news-menu-item {{ strpos(request()->route()->getName(), 'investor.news.') !== false ? 'active' : '' }}">
                 <a href="{{route('investor.news.index')}}">
                     <i class="el-icon-news sidebar-nav-icon"></i>
@@ -68,6 +70,7 @@
                     @endif
                 </a>
             </li>
+            @endif
         @endif
             @if(Auth::guard('developer')->check())
                 <li
@@ -75,11 +78,13 @@
                     <a href="{{route('assets.developer.managers')}}"><i class="el-icon-s-custom sidebar-nav-icon"></i>
                         <span class="sidebar-nav-mini-hide">Managers</span></a>
                 </li>
+                @if($newsEnabled)
                 <li
                     {!! strpos(request()->route()->getName(), 'developer.news.') !== false ? ' class="active"' : '' !!}>
                     <a href="{{route('developer.news.index')}}"><i class="el-icon-news sidebar-nav-icon"></i>
                         <span class="sidebar-nav-mini-hide">News</span></a>
                 </li>
+                @endif
             @endif
     @endif
 
@@ -107,11 +112,21 @@
         </li>
     @endif
 
+    @if($newsEnabled)
     @can ( getPermissionKey('news', 'index', true))
         <li
             {!! strpos(request()->route()->getName(), 'admin.news.') !== false ? ' class="active"' : '' !!}>
             <a href="{{route('admin.news.index')}}"><i class="el-icon-news sidebar-nav-icon"></i>
                 <span class="sidebar-nav-mini-hide">News</span></a>
+        </li>
+    @endif
+    @endif
+
+    @can ( getPermissionKey('setting', 'index', true))
+        <li
+            {!! strpos(request()->route()->getName(), 'admin.setting.') !== false ? ' class="active"' : '' !!}>
+            <a href="{{route('admin.setting.index')}}"><i class="el-icon-setting sidebar-nav-icon"></i>
+                <span class="sidebar-nav-mini-hide">Settings</span></a>
         </li>
     @endif
 </ul>

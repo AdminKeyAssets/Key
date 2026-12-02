@@ -13,6 +13,7 @@ class AdminPagesSmokeTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->enableFeature('news');
 
         $administrator = Admin::whereHas('roles', function ($query) {
             $query->where('name', 'administrator');

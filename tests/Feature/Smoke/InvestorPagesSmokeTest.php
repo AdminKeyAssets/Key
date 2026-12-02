@@ -9,6 +9,12 @@ use Tests\TestCase;
 
 class InvestorPagesSmokeTest extends TestCase
 {
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->enableFeature('news');
+    }
+
     private function assertRendersAs($user, string $guard, string $url): void
     {
         $response = $this->actingAs($user, $guard)->get($url);

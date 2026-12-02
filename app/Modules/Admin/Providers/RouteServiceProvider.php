@@ -45,6 +45,7 @@ class RouteServiceProvider extends ServiceProvider
         $this->mapDeveloperRoutes();
         $this->mapEmailTemplateRoutes();
         $this->mapNewsRoutes();
+        $this->mapSettingRoutes();
     }
 
     /**
@@ -211,10 +212,20 @@ class RouteServiceProvider extends ServiceProvider
     protected function mapNewsRoutes()
     {
         Route::group([
-            'middleware' => 'web',
+            'middleware' => ['web', 'feature:news'],
             'namespace'  => $this->namespace,
         ], function ($router) {
             require module_path('admin', 'Routes/news.php', 'app');
+        });
+    }
+
+    protected function mapSettingRoutes()
+    {
+        Route::group([
+            'middleware' => 'web',
+            'namespace'  => $this->namespace,
+        ], function ($router) {
+            require module_path('admin', 'Routes/setting.php', 'app');
         });
     }
 }

@@ -7,6 +7,12 @@ use Tests\TestCase;
 
 class GuestAccessSmokeTest extends TestCase
 {
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->enableFeature('news');
+    }
+
     public function test_root_redirects_to_the_investor_login_form(): void
     {
         $this->get('/')->assertRedirect(route('admin.investor_login_form'));

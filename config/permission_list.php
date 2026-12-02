@@ -94,6 +94,18 @@ return [
         'default' => $default_permissions,
         'custom' => $custom_permissions
     ],
+    'setting' => [
+        'default' => [
+            'index' => [
+                'key' => '{module_name}_list',
+                'label' => '{module_name} list'
+            ],
+            'update' => [
+                'key' => '{module_name}_update',
+                'label' => '{module_name} update'
+            ],
+        ],
+    ],
     'revenue' => [
         'default' => [
             'index' => [

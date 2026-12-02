@@ -14,6 +14,7 @@ class QueryBudgetTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->enableFeature('news');
 
         $administrator = Admin::whereHas('roles', fn ($q) => $q->where('name', 'administrator'))->first();
 
