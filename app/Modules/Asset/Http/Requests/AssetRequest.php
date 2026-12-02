@@ -82,7 +82,7 @@ class AssetRequest extends FormRequest
             'agreement_status' => 'required',
             'ownership_status' => 'required|in:Unregistered,Future Ownership,Ownership',
             'first_payment_date' => 'required_if:agreement_status,Installments',
-            'period' => ['exclude_unless:agreement_status,Installments', 'required', 'integer', 'min:1', 'max:144'],
+            'period' => ['exclude_unless:agreement_status,Installments', 'required', 'integer', 'min:1', 'max:150'],
 
             'current_value' => 'required|numeric|min:1000',
         ];
@@ -135,7 +135,7 @@ class AssetRequest extends FormRequest
             'period.required' => 'The Period is required when agreement status is Installments.',
             'period.integer' => 'The Period must be a whole number of months.',
             'period.min' => 'The Period must be at least 1 month.',
-            'period.max' => 'The Period may not be more than 144 months.',
+            'period.max' => 'The Period may not be more than 150 months.',
             'current_value.required' => 'The Current Value is required.',
             'current_value.numeric' => 'The Current Value must be numeric.',
             'current_value.min' => 'The Current Value must be at least 1000.',

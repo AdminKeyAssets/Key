@@ -98,7 +98,7 @@ export default {
             },
             activeNames: '1',
             numbers: this.getNumbersInRange(2, 120),
-            installmentPeriods: this.getNumbersInRange(2, 144),
+            installmentPeriods: this.getNumbersInRange(2, 150),
         }
     },
     updated() {
