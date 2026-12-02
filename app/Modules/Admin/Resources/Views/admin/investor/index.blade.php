@@ -61,6 +61,11 @@
                         </tr>
                         </thead>
                         <tbody>
+                        @php
+                            $canView = Gate::check(getPermissionKey($moduleKey, 'view', true));
+                            $canUpdate = Gate::check(getPermissionKey($moduleKey, 'update', true));
+                            $canDelete = Gate::check(getPermissionKey($moduleKey, 'delete', true));
+                        @endphp
                         @foreach($allData as $item)
                             <tr>
                                 <td>
@@ -93,22 +98,22 @@
                                 @endif
                                 <td>{{ $item->created_at->toDateString() }}</td>
                                 <td class="text-center">
-                                    @can(getPermissionKey($moduleKey, 'view', true))
+                                    @if($canView)
                                         @include('admin::includes.actions.view',['route' => route($baseRouteName . 'view',  [$item->id, ])])
-                                    @endcan
-                                    @can(getPermissionKey($moduleKey, 'update', true))
+                                    @endif
+                                    @if($canUpdate)
                                         @include('admin::includes.actions.edit',['route' => route($baseRouteName . 'edit', [ $item->id ])])
                                         <archive-investor-component
                                             :investor-id="{{ $item->id }}"
                                             :is-archived="{{ $item->is_archived ? 'true' : 'false' }}"
                                         ></archive-investor-component>
-                                    @endcan
-                                    @can(getPermissionKey($moduleKey, 'delete', true))
+                                    @endif
+                                    @if($canDelete)
                                         <delete-component
                                             :url="'{{ route($baseRouteName . 'delete') }}'"
                                             :id="{{ $item->id }}"
                                         ></delete-component>
-                                    @endcan
+                                    @endif
 
                                 </td>
                             </tr>

@@ -108,7 +108,6 @@ class InvestmentController extends BaseController
                 'save' => route('asset.investment.store', $assetId),
                 'edit' => route('asset.investment.edit', $assetId, []),
             ];
-            $this->baseData['assets'] = Asset::visibleTo(auth()->user()->getAuthIdentifier())->get();
             if ($request->get('id')) {
                 $rental = Investment::where('asset_id', $assetId)->findOrFail($request->get('id'));
 

@@ -56,6 +56,11 @@
                         </tr>
                         </thead>
                         <tbody>
+                        @php
+                            $canView = Gate::check(getPermissionKey($moduleKey, 'view', true));
+                            $canUpdate = Gate::check(getPermissionKey($moduleKey, 'update', true));
+                            $canDelete = Gate::check(getPermissionKey($moduleKey, 'delete', true));
+                        @endphp
                         @foreach($allData as $item)
                             <tr>
                                 <td>
@@ -107,20 +112,20 @@
                                     @endif
                                 </td>
                                 <td class="text-center">
-                                    @can(getPermissionKey($moduleKey, 'view', true))
+                                    @if($canView)
                                         @include('admin::includes.actions.view', ['route' => route($baseRouteName . 'view', $item->id)])
-                                    @endcan
+                                    @endif
 
-                                    @can(getPermissionKey($moduleKey, 'update', true))
+                                    @if($canUpdate)
                                         @include('admin::includes.actions.edit', ['route' => route($baseRouteName . 'edit', $item->id)])
-                                    @endcan
+                                    @endif
 
-                                    @can(getPermissionKey($moduleKey, 'delete', true))
+                                    @if($canDelete)
                                         <delete-component
                                             :url="'{{ route($baseRouteName . 'delete') }}'"
                                             :id="{{ $item->id }}"
                                         ></delete-component>
-                                    @endcan
+                                    @endif
                                 </td>
                             </tr>
                         @endforeach

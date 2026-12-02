@@ -232,6 +232,14 @@
                         </thead>
                         <tbody>
 
+                        @php
+                            $canPaymentIndex = Gate::check(getPermissionKey('payment', 'index', true));
+                            $canUpdate = Gate::check(getPermissionKey($moduleKey, 'update', true));
+                            $canRentalIndex = Gate::check(getPermissionKey('rental', 'index', true));
+                            $canRenovationIndex = Gate::check(getPermissionKey('renovation', 'index', true));
+                            $canInvestmentIndex = Gate::check(getPermissionKey('investment', 'index', true));
+                            $canDelete = Gate::check(getPermissionKey($moduleKey, 'delete', true));
+                        @endphp
                         @foreach($allData as $item)
                             <tr
                                 @if(Auth::guard('admin')->check() && !$item->rentals->where('status', 0)->count() && $item->asset_status === 'Rented')
@@ -441,31 +449,31 @@
 
                                 <td class="text-center">
                                     @if($item->sale_status !== 'sold')
-                                        @can(getPermissionKey('payment', 'index', true))
+                                        @if($canPaymentIndex)
                                             @if($item->agreement_status == 'Installments')
                                                 @include('admin::includes.actions.payment',['title' => 'Payments','route' => route($moduleKey . '.payments.list', [ $item->id ]), ])
                                             @endif
-                                        @endcan
-                                        @can(getPermissionKey($moduleKey, 'update', true))
+                                        @endif
+                                        @if($canUpdate)
                                             @include('admin::includes.actions.edit',['title' => 'Update','route' => route($moduleKey . '.edit', [ $item->id ])])
-                                        @endcan
-                                        @can(getPermissionKey('rental', 'index', true))
+                                        @endif
+                                        @if($canRentalIndex)
                                             @if($item->asset_status == 'Rented')
                                                 @include('admin::includes.actions.rental',['title' => 'Rentals', 'route' => route($moduleKey . '.rental.index', [ $item->id ])])
                                             @endif
-                                        @endcan
-                                        @can(getPermissionKey('renovation', 'index', true))
+                                        @endif
+                                        @if($canRenovationIndex)
                                             @if($item->renovation_status == 'In Progress')
                                                 @include('admin::includes.actions.renovation',['title' => 'Renovation Payments', 'route' => route($moduleKey . '.renovation.index', [ $item->id ])])
                                             @endif
-                                        @endcan
-                                        @can(getPermissionKey($moduleKey, 'update', true))
+                                        @endif
+                                        @if($canUpdate)
                                             <register-purchase-component :asset-id="{{ $item->id }}">
                                             </register-purchase-component>
-                                        @endcan
-                                        @can(getPermissionKey('investment', 'index', true))
+                                        @endif
+                                        @if($canInvestmentIndex)
                                             @include('admin::includes.actions.investment',['route' => route('asset.investment.index', [ $item->id ])])
-                                        @endcan
+                                        @endif
                                         @if(\Auth::guard('admin')->check())
                                             <developer-access-component
                                                 :asset-id="{{ $item->id }}"
@@ -474,18 +482,18 @@
                                                 route="{{ route($moduleKey . '.developer_access', [ $item->id ]) }}"
                                             ></developer-access-component>
                                         @endif
-                                        @can(getPermissionKey($moduleKey, 'update', true))
+                                        @if($canUpdate)
                                             <archive-asset-component
                                                 :asset-id="{{ $item->id }}"
                                                 :is-archived="{{ $item->is_archived ? 'true' : 'false' }}"
                                             ></archive-asset-component>
-                                        @endcan
-                                        @can(getPermissionKey($moduleKey, 'delete', true))
+                                        @endif
+                                        @if($canDelete)
                                             <delete-component
                                                 :url="'{{ route($moduleKey . '.delete') }}'"
                                                 :id="{{ $item->id }}"
                                             ></delete-component>
-                                        @endcan
+                                        @endif
                                     @else
                                         Sold
                                     @endif
