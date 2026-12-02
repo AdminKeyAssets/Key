@@ -224,7 +224,7 @@ class RevenueController extends BaseController
         }
 
         $paginatedAssets = $paginatedAssets->with(['investors.admin', 'rentalPaymentsHistories', 'paymentsHistories', 'investments', 'renovationPaymentsHistories'])->paginate(25);
-        $allAssets = $allAssets->with(['investors.admin', 'rentalPaymentsHistories', 'paymentsHistories', 'investments', 'renovationPaymentsHistories'])->get();
+        $allAssets = $allAssets->with(['rentalPaymentsHistories', 'paymentsHistories', 'investments', 'renovationPaymentsHistories'])->get();
 
         $this->calculateRevenue($paginatedAssets, $allAssets, isset($createdDates[0]) ? date('Y/m/d', strtotime($createdDates[0])) : null, isset($createdDates[1]) ? date('Y/m/d', strtotime($createdDates[1])) : null);
 
@@ -356,7 +356,7 @@ class RevenueController extends BaseController
         }
 
         $paginatedAssets = $paginatedAssets->with(['investors.admin', 'rentalPaymentsHistories', 'paymentsHistories', 'investments', 'renovationPaymentsHistories'])->paginate(25);
-        $allAssets = $allAssets->with(['investors.admin', 'rentalPaymentsHistories', 'paymentsHistories', 'investments', 'renovationPaymentsHistories'])->get();
+        $allAssets = $allAssets->with(['rentalPaymentsHistories', 'paymentsHistories', 'investments', 'renovationPaymentsHistories'])->get();
 
         $this->calculateRevenue($paginatedAssets, $allAssets, isset($createdDates[0]) ? date('Y/m/d', strtotime($createdDates[0])) : null, isset($createdDates[1]) ? date('Y/m/d', strtotime($createdDates[1])) : null);
 
@@ -370,10 +370,6 @@ class RevenueController extends BaseController
      */
     private function calculateRevenue($paginatedAssets, $allAssets, $startDate = null, $endDate = null): void
     {
-        // 1. Eager load the relationships to avoid repeated queries
-        $allAssets->load(['rentalPaymentsHistories', 'paymentsHistories', 'investments']);
-        $paginatedAssets->load(['rentalPaymentsHistories', 'paymentsHistories', 'investments']);
-
         // 2. Initialize totals
         $totalRent = 0;
         $totalCapitalGain = 0;

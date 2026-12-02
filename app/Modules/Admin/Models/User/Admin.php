@@ -44,6 +44,9 @@ class Admin extends Authenticatable implements \OwenIt\Auditing\Contracts\Audita
         'rolesId',
     ];
 
+    // rolesName/rolesId are appended on every serialization
+    protected $with = ['roles'];
+
     /**
      * @return array
      */
