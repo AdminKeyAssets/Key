@@ -8,6 +8,7 @@ use App\Modules\Admin\Exports\DeveloperAssetExport;
 use App\Modules\Admin\Http\Controllers\BaseController;
 use App\Modules\Admin\Models\Country;
 use App\Modules\Admin\Models\User\Admin;
+use App\Modules\Admin\Models\User\Developer;
 use App\Modules\Admin\Models\User\Investor;
 use App\Modules\Asset\Helpers\UpdatePaymentsHelper;
 use App\Modules\Asset\Helpers\UpdateRenovationPaymentsHelper;
@@ -113,9 +114,7 @@ class AssetController extends BaseController
         $statusFilter = $request->status ?? 'active';
         
         // Handle sorting
-        $sortField = $request->sort_by ?? 'id';
-        // Default to descending order, especially for date-based columns to show nearest dates first
-        $sortOrder = $request->sort_order ?? 'desc';
+        [$sortField, $sortOrder] = $this->sortParams($request);
         
         // Always use descending order for date-based columns by default if no order specified
         if (!$request->has('sort_order') && in_array($sortField, ['next_installment', 'next_rent', 'next_renovation'])) {
@@ -341,8 +340,7 @@ class AssetController extends BaseController
         $isDeveloper = Auth::guard('developer')->check();
         
         // Handle sorting
-        $sortField = $request->sort_by ?? 'id';
-        $sortOrder = $request->sort_order ?? 'desc';
+        [$sortField, $sortOrder] = $this->sortParams($request);
         
         // Always use descending order for date-based columns by default if no order specified
         if (!$request->has('sort_order') && in_array($sortField, ['next_installment', 'next_rent', 'next_renovation'])) {
@@ -458,7 +456,7 @@ class AssetController extends BaseController
             $managerUser = Admin::where('name', $managerFirstName)
                 ->where('surname', $managerSurname)->
                 first();
-            $investorIds = $managerUser->investors->pluck('id')->toArray();
+            $investorIds = $managerUser ? $managerUser->investors->pluck('id')->toArray() : [];
 
             if (!empty($investorIds)) {
                 $userAssets->whereHas('investors', function ($q) use ($investorIds) {
@@ -646,6 +644,14 @@ class AssetController extends BaseController
                     }
                 }
                 $this->baseData['item']['files'] = $files;
+
+                if (auth()->user() instanceof Developer) {
+                    $asset->unsetRelation('manager')->unsetRelation('investors');
+                    foreach (['tenant', 'rentals', 'rental_payments_histories', 'renovation_payments', 'renovation_payments_histories', 'currentValues'] as $hidden) {
+                        $this->baseData['item'][$hidden] = [];
+                    }
+                    $this->baseData['salesManager'] = null;
+                }
             }
             $this->baseData['item']['countries'] = Country::get('country');
             $this->baseData['item']['prefixes'] = Country::groupBy('prefix')->get('prefix');
@@ -704,10 +710,10 @@ class AssetController extends BaseController
             'area' => $request->area,
             'total_price' => $request->total_price,
             'icon' => $path,
-            'floor_plan' => $floorPlanPath && $floorPlanPath !== 'null' ? $floorPlanPath : null,
-            'flat_plan' => $flatPlanPath && $flatPlanPath !== 'null' ? $flatPlanPath : null,
+            'floor_plan' => $floorPlanPath,
+            'flat_plan' => $flatPlanPath,
             'agreement' => null,
-            'ownership_certificate' => $ownershipCertificatePath && $ownershipCertificatePath !== 'null' ? $ownershipCertificatePath : null,
+            'ownership_certificate' => $ownershipCertificatePath,
             'currency' => $request->currency,
             'project_name' => $request->project_name,
             'project_description' => $request->project_description,
@@ -716,7 +722,7 @@ class AssetController extends BaseController
             'project_link' => $request->project_link,
             'location' => $request->location,
             'type' => $request->type,
-            'block' => $request->block && $request->block !== 'null' ? $request->block : null,
+            'block' => $request->block,
             'floor' => $request->floor,
             'flat_number' => $request->flat_number,
             'price' => $request->price,
@@ -729,7 +735,7 @@ class AssetController extends BaseController
             'period' => $request->period ?? null,
             'current_value' => $request->current_value ?? null,
             'current_value_currency' => $request->current_value_currency ?? 'USD',
-            'renovation_agreement' => $renovationAgreementPath && $renovationAgreementPath !== 'null' ? $renovationAgreementPath : null,
+            'renovation_agreement' => $renovationAgreementPath,
             'renovation_agreement_name' => $request->renovation_agreement_name,
             'renovation_agreement_date' => $request->renovation_agreement_date,
             'renovation_first_payment_date' => $request->renovation_first_payment_date ?? null,
@@ -746,16 +752,11 @@ class AssetController extends BaseController
 
         $asset = Asset::updateOrCreate(['id' => $request->id], $assetData);
 
-        $investorIds = explode(',', $request->investor_ids);
-        
-        $asset->investors()->sync($investorIds);
-        
+        $asset->investors()->sync($this->allowedInvestorIds($asset, $request->investor_ids));
+
         // Set the asset manager
-        if ($request->filled('manager_id')) {
-            $asset->manager_id = $request->manager_id;
-        } else if (!$request->id) {
-            // If no manager specified for new asset, use the current admin as the manager
-            $asset->manager_id = Auth::user()->getAuthIdentifier();
+        if ($request->filled('manager_id') || !$request->id) {
+            $asset->manager_id = $this->allowedManagerId($asset, $request->manager_id);
         }
         $asset->save();
 
@@ -824,7 +825,7 @@ class AssetController extends BaseController
                     'status' => 1
                 ];
                 if (isset($tenantData['id'])) {
-                    $tenant = Tenant::where('id', $tenantData['id'])->first();
+                    $tenant = Tenant::where('asset_id', $asset->id)->findOrFail($tenantData['id']);
                     $tenant->update(
                         $tenantDataArray
                     );
@@ -1522,7 +1523,9 @@ class AssetController extends BaseController
 
         $managers = [];
         foreach ($investors as $investor) {
-            $managers[$investor->admin->id] = $investor->admin->toArray();
+            if ($investor->admin) {
+                $managers[$investor->admin->id] = $investor->admin->toArray();
+            }
         }
 
         $this->baseData['managers'] = $managers;
@@ -1652,17 +1655,12 @@ class AssetController extends BaseController
 
             // Handle investors if provided
             if ($request->filled('investor_ids')) {
-                $investorIds = explode(',', $request->investor_ids);
-                $asset->investors()->sync($investorIds);
+                $asset->investors()->sync($this->allowedInvestorIds($asset, $request->investor_ids));
             }
-            
+
             // Set the asset manager
-            if ($request->filled('manager_id')) {
-                $asset->manager_id = $request->manager_id;
-                $asset->save();
-            } else if (!$request->id) {
-                // If no manager specified for new asset, use the current admin as the manager
-                $asset->manager_id = Auth::user()->getAuthIdentifier();
+            if ($request->filled('manager_id') || !$request->id) {
+                $asset->manager_id = $this->allowedManagerId($asset, $request->manager_id);
                 $asset->save();
             }
 
@@ -1704,13 +1702,52 @@ class AssetController extends BaseController
         }
     }
 
+    private function sortParams(Request $request): array
+    {
+        $field = in_array($request->sort_by, ['id', 'type', 'agreement_status', 'ownership_status', 'next_installment', 'next_rent', 'next_renovation'], true) ? $request->sort_by : 'id';
+        $order = strtolower((string) $request->sort_order) === 'asc' ? 'asc' : 'desc';
+
+        return [$field, $order];
+    }
+
+    private function allowedInvestorIds(Asset $asset, $investorIds): array
+    {
+        $requested = array_filter(array_map('intval', explode(',', (string) $investorIds)));
+        $user = Auth::user();
+
+        if ($user->hasRole('administrator')) {
+            return Investor::whereKey($requested)->pluck('id')->all();
+        }
+
+        // Investors already on the asset stay selectable even when another manager owns them
+        return Investor::whereKey($requested)
+            ->where(fn ($q) => $q->visibleTo($user->getAuthIdentifier())->orWhereHas('assets', fn ($a) => $a->whereKey($asset->id)))
+            ->pluck('id')->all();
+    }
+
+    private function allowedManagerId(Asset $asset, $managerId)
+    {
+        $user = Auth::user();
+        $fallback = $asset->manager_id ?? $user->getAuthIdentifier();
+
+        if (!$managerId) {
+            return $fallback;
+        }
+
+        if ($user->hasRole('administrator')) {
+            return Admin::whereKey($managerId)->exists() ? (int) $managerId : $fallback;
+        }
+
+        return in_array((int) $managerId, [(int) $asset->manager_id, (int) $user->getAuthIdentifier()], true) ? (int) $managerId : $fallback;
+    }
+
     public function developerAccess(Request $request, $assetId)
     {
         try {
             $asset = Asset::where('id', $assetId)->first();
             
             if (!$asset) {
-                return ServiceResponse::jsonNotification('Asset not found.', 500);
+                return ServiceResponse::jsonNotification('Asset not found.', 404);
             }
             
             // If trying to enable developer access (current state is false), check if developer is attached
@@ -1718,7 +1755,7 @@ class AssetController extends BaseController
                 $isDeveloperAttached = DeveloperAsset::where('asset_name', $asset->project_name)->exists();
                 
                 if (!$isDeveloperAttached) {
-                    return ServiceResponse::jsonNotification('There is no developer attached to asset "' . $asset->project_name . '", so developer access cannot be enabled.', 500);
+                    return ServiceResponse::jsonNotification('There is no developer attached to asset "' . $asset->project_name . '", so developer access cannot be enabled.', 422);
                 }
             }
             
@@ -1742,7 +1779,7 @@ class AssetController extends BaseController
             $asset = Asset::where('id', $assetId)->first();
             
             if (!$asset) {
-                return ServiceResponse::jsonNotification('Asset not found.', 500);
+                return ServiceResponse::jsonNotification('Asset not found.', 404);
             }
             
             $projectName = $asset->project_name;
@@ -1753,12 +1790,12 @@ class AssetController extends BaseController
                 $isDeveloperAttached = DeveloperAsset::where('asset_name', $projectName)->exists();
                 
                 if (!$isDeveloperAttached) {
-                    return ServiceResponse::jsonNotification('There is no developer attached to project "' . $projectName . '", so developer access cannot be enabled.', 500);
+                    return ServiceResponse::jsonNotification('There is no developer attached to project "' . $projectName . '", so developer access cannot be enabled.', 422);
                 }
             }
             
             // Update all assets with the same project name
-            $affectedCount = Asset::where('project_name', $projectName)
+            $affectedCount = Asset::accessibleBy(auth()->user())->where('project_name', $projectName)
                 ->update(['developer_access' => $newDeveloperAccess]);
 
             // Prepare success message

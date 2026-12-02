@@ -52,22 +52,14 @@ Vue.component('admin-role-save-component', require('./base/admin/role/page/SaveC
 // Developer
 Vue.component('developer-save-component', require('./base/admin/developer/page/SaveComponent').default);
 Vue.component('developer-view-component', require('./base/admin/developer/page/ViewComponent').default);
-// Vue.component('update-developer-asset', require('./base/admin/developer/partials/UpdateDeveloperAsset').default);
-Vue.component('developer-assets-investors', require('./base/admin/developer/partials/DeveloperAssetsInvestors').default);
 
 
 //Base Component
 Vue.component('delete-component', require('./base/components/admin/Delete').default);
-Vue.component('checkbox-list-component', require('./base/components/admin/checkboxList').default);
-Vue.component('checked-all-component', require('./base/components/admin/checkedAll').default);
-Vue.component('per-page-component', require('./base/components/admin/perPage').default);
-Vue.component('status-component', require('./base/components/admin/Status').default);
-Vue.component('save-config', require('./base/components/admin/SaveConfig').default);
 Vue.component('image-modal', require('./base/components/admin/ImageModal').default);
 
 //Asset
 Vue.component('asset-page-form', require('./base/admin/asset/page/AssetForm').default);
-Vue.component('manager-page-form', require('./base/admin/asset/page/ManagerForm').default);
 Vue.component('asset-view-page-form', require('./base/admin/asset/page/AssetViewForm').default);
 Vue.component('asset-filter-component', require('./base/admin/asset/partials/AssetFilters').default);
 Vue.component('investor-asset-filter-component', require('./base/admin/asset/partials/InvestorAssetFilters').default);

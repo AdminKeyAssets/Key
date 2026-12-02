@@ -158,7 +158,7 @@
         <div class="form-group dashed">
             <label class="col-md-1 control-label">Upload Floor Plan:</label>
             <div class="col-md-10 uppercase-medium">
-                <input type="file" @change="onFloorPlanChange" accept="image/*" />
+                <input type="file" @change="onFloorPlanChange" :accept="imageAccept" />
                 <div v-if="form.floor_plan">
                     <ImageModal
                         v-if="form.floorPlanPreview"
@@ -184,7 +184,7 @@
         <div class="form-group dashed">
             <label class="col-md-1 control-label">Upload Flat Plan:</label>
             <div class="col-md-10 uppercase-medium">
-                <input type="file" @change="onFlatPlanChange" accept="image/*" />
+                <input type="file" @change="onFlatPlanChange" :accept="imageAccept" />
                 <div v-if="form.flat_plan">
                     <ImageModal
                         v-if="form.flatPlanPreview"
@@ -238,6 +238,7 @@
                     <div class="col-md-3 uppercase-medium">
                         <input
                             type="file"
+                            :accept="documentAccept"
                             @change="onExtraDetailFileChange($event, index)"
                             v-if="!extraDetail.attachment"
                         />
@@ -355,6 +356,7 @@
                 <el-button
                     type="primary"
                     :disabled="!rentCompletionDate"
+                    :loading="isCompletingRent"
                     @click="completeRentWithDate"
                 >
                     Complete
@@ -370,6 +372,8 @@ import { addMonthsNoOverflow } from "../../../../mixins/dates";
 import TenantDetails from "./TenantDetails.vue";
 import ManagerSelection from "./ManagerSelection.vue";
 import axios from "axios";
+import { responseParse } from "../../../../mixins/responseParse";
+import { IMAGE_ACCEPT, DOCUMENT_ACCEPT } from "../../../../mixins/fileAccept";
 
 export default {
     name: "AssetFormComponent",
@@ -408,6 +412,9 @@ export default {
             updatingSqmPrice: false,
             completeRentDialog: false,
             rentCompletionDate: this.formatDate(new Date()),
+            isCompletingRent: false,
+            imageAccept: IMAGE_ACCEPT,
+            documentAccept: DOCUMENT_ACCEPT,
         };
     },
     mounted() {
@@ -557,8 +564,10 @@ export default {
             this.rentCompletionDate = this.formatDate(new Date());
         },
         async completeRentWithDate() {
+            if (this.isCompletingRent) return;
+            this.isCompletingRent = true;
             try {
-                const response = await axios.post(`assets/${this.form.id}/rental/complete`, {
+                const response = await axios.post(`/assets/${this.form.id}/rental/complete`, {
                     assetId: this.form.id,
                     completionDate: this.rentCompletionDate,
                 });
@@ -567,9 +576,8 @@ export default {
                     location.reload();
                 }
             } catch (error) {
-                this.$message.error("There was an error completing the rent.");
-            } finally {
-                this.completeRentDialog = false;
+                this.isCompletingRent = false;
+                responseParse(error.response);
             }
         },
 

@@ -110,10 +110,10 @@ export default {
                     }, 1000);
                 })
                 .catch(error => {
+                    this.loading = false;
                     responseParse(error.response);
                     console.error(error);
-                })
-                .finally(() => this.loading = false);
+                });
         },
 
         updateData(data) {

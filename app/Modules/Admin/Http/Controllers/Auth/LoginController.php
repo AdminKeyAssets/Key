@@ -84,6 +84,7 @@ class LoginController extends \App\Http\Controllers\Auth\LoginController
     protected function sendLoginResponse(Request $request)
     {
         $request->session()->regenerate();
+        $this->clearLoginAttempts($request);
 
         $user = Auth::guard('admin')->user();
 

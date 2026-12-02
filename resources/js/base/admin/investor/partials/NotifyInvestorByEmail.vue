@@ -29,7 +29,7 @@
 
             <span slot="footer" class="dialog-footer">
                 <el-button @click="showModal = false">Cancel</el-button>
-                <el-button type="primary" @click="sendEmail">Send</el-button>
+                <el-button type="primary" :loading="isSending" @click="sendEmail">Send</el-button>
             </span>
         </el-dialog>
     </div>
@@ -54,6 +54,7 @@ export default {
                 templateBody: '',
             },
             showModal: false,
+            isSending: false,
             emailTemplates: [],
             editor: ClassicEditor,
             editorConfigData: {
@@ -97,7 +98,7 @@ export default {
                     }
                 })
                 .catch(error => {
-                    console.error('Error fetching templates:', error);
+                    responseParse(error.response);
                 });
         },
         onTemplateSelect(templateId) {
@@ -108,11 +109,13 @@ export default {
             }
         },
         sendEmail() {
+            if (this.isSending) return;
             const payload = {
                 investor_id: this.investorId,
                 body: this.form.body
             };
 
+            this.isSending = true;
             axios.post('/admin/investors/notify', payload)
                 .then(response => {
                     if (response.status === 200) {
@@ -121,8 +124,10 @@ export default {
                     }
                 })
                 .catch(error => {
-                    this.$message.error('Error sending email');
-                    console.error('Error sending email:', error);
+                    responseParse(error.response);
+                })
+                .finally(() => {
+                    this.isSending = false;
                 });
         }
     }

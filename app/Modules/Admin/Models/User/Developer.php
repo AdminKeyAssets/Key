@@ -28,9 +28,10 @@ class Developer extends Authenticatable
         'password', 'remember_token',
     ];
 
-    public function setPasswordAttribute($password)
+    // 'hashed' leaves an already-hashed value alone, so the login rehash cannot double-hash it
+    protected function casts(): array
     {
-        $this->attributes['password'] = bcrypt($password);
+        return ['password' => 'hashed'];
     }
 
     public function assets()

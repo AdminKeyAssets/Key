@@ -4,7 +4,7 @@
         <!-- Copy From Button -->
         <div class="form-group">
             <div @click="openModal" class="btn btn-primary">Copy From</div>
-            <div v-if="!form.id" @click="saveProjectDetails" class="btn btn-warning" style="margin-left: 10px;">Save Project Details</div>
+            <div v-if="!form.id" @click="saveProjectDetails" class="btn btn-warning" :class="{ disabled: isSavingProjectDetails }" style="margin-left: 10px;">Save Project Details</div>
         </div>
 
         <!-- Modal for Selecting Asset -->
@@ -29,7 +29,7 @@
                          @drop.prevent="handleDrop"
                          @click="triggerInput">
                         <p>Drag your images here or click to upload</p>
-                        <input type="file" multiple @change="handleFiles" ref="fileInput" style="display: none;">
+                        <input type="file" multiple @change="handleFiles" ref="fileInput" style="display: none;" :accept="imageAccept">
                     </div>
 
                     <div class="preview">
@@ -136,6 +136,8 @@
 import axios from 'axios';
 import MapMarker from "../../../../components/admin/MapMarker.vue";
 import ImageModal from "../../../../components/admin/ImageModal.vue";
+import { responseParse } from "../../../../mixins/responseParse";
+import { IMAGE_ACCEPT } from "../../../../mixins/fileAccept";
 
 export default {
     components: { ImageModal, MapMarker },
@@ -147,6 +149,7 @@ export default {
             assets: [],
             selectedAsset: null,
             isSavingProjectDetails: false,
+            imageAccept: IMAGE_ACCEPT,
             dragIndex: null, // For dragging reorder
         };
     },
@@ -304,6 +307,7 @@ export default {
         },
 
         saveProjectDetails() {
+            if (this.isSavingProjectDetails) return;
             this.isSavingProjectDetails = true;
 
             const projectData = new FormData();
@@ -335,7 +339,6 @@ export default {
 
             axios.post('/assets/save-project-details', projectData)
                 .then(response => {
-                    this.isSavingProjectDetails = false;
                     this.$notify({
                         title: 'Success',
                         message: 'Project details saved successfully',
@@ -344,15 +347,13 @@ export default {
 
                     if (response.data.data && response.data.data.id && !this.form.id) {
                         window.location.href = `/assets/edit/${response.data.data.id}`;
+                    } else {
+                        this.isSavingProjectDetails = false;
                     }
                 })
                 .catch(error => {
                     this.isSavingProjectDetails = false;
-                    this.$notify.error({
-                        title: 'Error',
-                        message: 'Failed to save project details'
-                    });
-                    console.error('Error saving project details:', error);
+                    responseParse(error.response);
                 });
         }
     }

@@ -129,7 +129,7 @@
                 <div class="form-group dashed">
                     <label class="col-md-1 control-label">Profile Picture:</label>
                     <div class="col-md-10 uppercase-medium">
-                        <input type="file" @change="onProfilePictureChange" accept="image/*">
+                        <input type="file" @change="onProfilePictureChange" :accept="imageAccept">
                         <div v-if="form.profile_picture">
                             <img v-if="form.profilePicturePreview" :src="form.profilePicturePreview" alt="Icon Preview" style="max-width: 100px;"/>
                             <img v-else :src="form.profile_picture" alt="Icon Preview" style="max-width: 100px;"/>
@@ -142,7 +142,7 @@
                 <div class="form-group dashed">
                     <label class="col-md-1 control-label">Upload Passport:</label>
                     <div class="col-md-10 uppercase-medium">
-                        <input type="file" @change="onPassportChange" accept="image/*">
+                        <input type="file" @change="onPassportChange" :accept="imageAccept">
                         <div v-if="form.passport">
                             <img v-if="form.passportPreview" :src="form.passportPreview" alt="Icon Preview" style="max-width: 100px;"/>
                             <img v-else :src="form.passport" alt="Passport Preview" style="max-width: 100px;"/>
@@ -155,7 +155,7 @@
                 <div class="form-group dashed">
                     <label class="col-md-1 control-label">Service Agreement:</label>
                     <div class="col-md-10 uppercase-medium">
-                        <input type="file" @change="onServiceAgreementChange">
+                        <input type="file" @change="onServiceAgreementChange" :accept="documentAccept">
                         <div v-if="form.service_agreement">
                             <p v-if="form.service_agreement"><a :href="form.service_agreement" target="_blank">View Agreement</a></p>
                             <el-button icon="el-icon-delete-solid" size="small" type="danger"
@@ -185,6 +185,7 @@
 <script>
 import { responseParse } from '../../../mixins/responseParse'
 import { getData } from '../../../mixins/getData'
+import { IMAGE_ACCEPT, DOCUMENT_ACCEPT } from '../../../mixins/fileAccept'
 import { hasPermission } from '../../../mixins/hasPermission'
 import { Notification } from 'element-ui'
 import NotifyInvestorByEmail from "../partials/NotifyInvestorByEmail.vue";
@@ -201,6 +202,8 @@ export default {
         return {
             data: [],
             loading: false,
+            imageAccept: IMAGE_ACCEPT,
+            documentAccept: DOCUMENT_ACCEPT,
             lang: {},
             routes: {},
             options: {},
@@ -268,6 +271,7 @@ export default {
             let formData = new FormData();
 
             for (let key in this.form) {
+                if (key.endsWith('Preview')) continue;
                 if ((key === 'passport' || key === 'profile_picture') && this.form[key]) {
                     formData.append(key, this.form[key]);
                 }
@@ -281,7 +285,6 @@ export default {
                     'Content-Type': 'multipart/form-data'
                 }
             }).then(response => {
-                this.loading = false;
                 responseParse(response);
                 setTimeout(() => {
                     window.location.href = '/admin/investors';

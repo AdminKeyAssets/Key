@@ -19,7 +19,6 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
-use Exception;
 use Maatwebsite\Excel\Facades\Excel;
 
 class SaleController extends BaseController
@@ -57,9 +56,7 @@ class SaleController extends BaseController
 
         $query->orderByDesc('agreement_date');
 
-        if (auth()->user()->getRolesNameAttribute() != 'administrator') {
-            $query->where('admin_id', auth()->user()->getAuthIdentifier());
-        }
+        $query->ownedBy(auth()->user());
 
         if ($request->agreement_date) {
             $agreementDates = explode(',', $request->agreement_date);
@@ -126,33 +123,27 @@ class SaleController extends BaseController
      */
     public function createData(Request $request)
     {
-        try {
-            $this->baseData['routes'] = [
-                'create' => route('sale.create'),
-                'create_data' => route('sale.create_data'),
-                'save' => route('sale.store'),
-                'edit' => route('sale.edit', []),
-            ];
-            if ($request->get('id')) {
-                $sale = Sale::findOrFail($request->get('id'));
-                $this->baseData['item'] = $sale;
-            }
-
-            $this->baseData['investors'] = Investor::get()->map(function ($investor) {
-                return ['value' => $investor->full_name ?? ($investor->name . ' ' . $investor->surname)];
-            });
-
-            $this->baseData['projects'] = Asset::get()->map(function ($project) {
-                return ['value' => $project->project_name];
-            });
-
-            $this->baseData['managers'] = Admin::whereHas('roles', function ($query) {
-                $query->where('name', 'like', '%sale%manager%');
-            })->get();
-
-        } catch (\Exception $ex) {
-            throw new Exception($ex->getMessage(), 0, $ex);
+        $this->baseData['routes'] = [
+            'create' => route('sale.create'),
+            'create_data' => route('sale.create_data'),
+            'save' => route('sale.store'),
+            'edit' => route('sale.edit', []),
+        ];
+        if ($request->get('id')) {
+            $this->baseData['item'] = Sale::ownedBy(auth()->user())->findOrFail($request->get('id'));
         }
+
+        $this->baseData['investors'] = Investor::get()->map(function ($investor) {
+            return ['value' => $investor->full_name ?? ($investor->name . ' ' . $investor->surname)];
+        });
+
+        $this->baseData['projects'] = Asset::get()->map(function ($project) {
+            return ['value' => $project->project_name];
+        });
+
+        $this->baseData['managers'] = Admin::whereHas('roles', function ($query) {
+            $query->where('name', 'like', '%sale%manager%');
+        })->get();
 
         return ServiceResponse::jsonNotification('', 200, $this->baseData);
     }
@@ -164,9 +155,11 @@ class SaleController extends BaseController
     public function store(SaleRequest $request)
     {
         $attachment = null;
+        $user = auth()->user();
+        $isAdministrator = $user->hasRole('administrator');
 
         if ($request->id) {
-            $sale = Sale::where('id', $request->id)->first();
+            $sale = Sale::ownedBy($user)->findOrFail($request->id);
 
             if ($request->hasFile('attachment')) {
                 app(PublicUploads::class)->discard($sale->attachment);
@@ -197,7 +190,7 @@ class SaleController extends BaseController
                 'attachment' => $attachment,
                 'commission' => $request->commission,
                 'complete' => $request->complete === 'true',
-                'admin_id' => $request->admin_id,
+                'admin_id' => $isAdministrator ? $request->admin_id : $sale->admin_id,
             ]);
         } else {
 
@@ -222,7 +215,7 @@ class SaleController extends BaseController
                 'attachment' => $attachment,
                 'commission' => $request->commission,
                 'complete' => $request->complete === 'true',
-                'admin_id' => $request->admin_id ?? \Auth::user()->getAuthIdentifier(),
+                'admin_id' => $isAdministrator ? ($request->admin_id ?? $user->id) : $user->id,
             ]);
         }
 
@@ -274,12 +267,7 @@ class SaleController extends BaseController
      */
     public function destroy(Request $request)
     {
-        try {
-            Sale::findOrFail($request->get('id'))->delete();
-
-        } catch (\Exception $ex) {
-            throw new Exception($ex->getMessage(), 0, $ex);
-        }
+        Sale::ownedBy(auth()->user())->findOrFail($request->get('id'))->delete();
 
         return ServiceResponse::jsonNotification('Deleted successfully', 200, $this->baseData);
     }
@@ -298,7 +286,7 @@ class SaleController extends BaseController
             ->orderBy('full_name')
             ->get();
 
-        if (\Auth::user()->getRolesNameAttribute() == 'administrator') {
+        if (auth()->user()->hasRole('administrator')) {
             $this->baseData['marketingChannels'] = Sale::where('marketing_channel', '!=', null)->groupBy('marketing_channel')->orderBy('marketing_channel')->get('marketing_channel');
         } else {
             $this->baseData['marketingChannels'] = Sale::where('marketing_channel', '!=', null)
@@ -309,7 +297,9 @@ class SaleController extends BaseController
 
     public function updateManager(UpdateSalesManagerRequest $request)
     {
-        Sale::where('id', $request->sale_id)->update(['admin_id' => $request->manager_id]);
+        abort_unless(auth()->user()->hasRole('administrator'), 403);
+
+        Sale::findOrFail($request->sale_id)->update(['admin_id' => $request->manager_id]);
 
         $this->baseData['manager'] = Admin::where('id', $request->manager_id)->first();
 

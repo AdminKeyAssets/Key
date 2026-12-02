@@ -32,7 +32,7 @@
                     <el-input class="col-md-12" v-model="form.renovation_agreement_name" placeholder="Name for Agreement"></el-input>
                 </div>
                 <div class="col-md-3 uppercase-medium">
-                    <input type="file" @change="onRenovationAttachmentChange">
+                    <input type="file" :accept="documentAccept" @change="onRenovationAttachmentChange">
                     <div v-if="form.renovation_agreement">
                         <p v-if="form.renovation_agreement">File: <a :href="form.renovation_agreement"
                                                                      target="_blank">View Attachment</a></p>
@@ -122,10 +122,12 @@
 <script>
 import { Notification } from 'element-ui';
 import { addMonthsNoOverflow } from "../../../../mixins/dates";
+import { DOCUMENT_ACCEPT } from '../../../../mixins/fileAccept';
 export default {
     props: ['form', 'loading', 'currencies', 'agreementStatuses', 'numbers'],
     data() {
         return {
+            documentAccept: DOCUMENT_ACCEPT,
             previousAgreementStatus: '',
             errorMessage: '',
             updatingTotalPrice: false, // Flag to prevent recursion

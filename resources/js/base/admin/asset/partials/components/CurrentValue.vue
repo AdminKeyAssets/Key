@@ -11,7 +11,7 @@
             <div class="form-group dashed">
                 <label class="col-md-1 control-label">Add Attachment:</label>
                 <div class="col-md-10 uppercase-medium">
-                    <input type="file" @change="onCurrentValueAttachmentChange">
+                    <input type="file" :accept="documentAccept" @change="onCurrentValueAttachmentChange">
                     <div v-if="form.current_value_attachment">
                         <p v-if="form.current_value_attachment">File: <a :href="form.current_value_attachment"
                                                                          target="_blank">View Attachment</a></p>
@@ -34,7 +34,7 @@
                     <el-table-column prop="attachment" label="Attachment">
                         <template slot-scope="scope">
                             <div v-if="editableRow === scope.$index">
-                                <input type="file" @change="onAttachmentChange(scope.$index, $event)">
+                                <input type="file" :accept="documentAccept" @change="onAttachmentChange(scope.$index, $event)">
                             </div>
                             <a v-else-if="scope.row.attachment" :href="scope.row.attachment" target="_blank">View
                                 Attachment</a>
@@ -69,6 +69,7 @@
 <script>
 import axios from 'axios';
 import {responseParse} from "../../../../mixins/responseParse";
+import {DOCUMENT_ACCEPT} from "../../../../mixins/fileAccept";
 
 export default {
     props: ['form', 'loading', 'currencies', 'updateData'],
@@ -76,7 +77,8 @@ export default {
         return {
             editableRow: null,
             tempRow: null,
-            updatingCurrentValue: false
+            updatingCurrentValue: false,
+            documentAccept: DOCUMENT_ACCEPT
         };
     },
     watch: {
@@ -187,7 +189,7 @@ export default {
                     });
 
                 } catch (error) {
-                    console.error('Error updating row:', error);
+                    responseParse(error.response);
                 }
             }).catch(() => {
             });
@@ -211,7 +213,7 @@ export default {
                     this.form.currentValues.splice(index, 1);
                     this.$emit('update-form', {...this.form});
                 } catch (error) {
-                    console.error('Error deleting row:', error);
+                    responseParse(error.response);
                 }
             }).catch(() => {
             });

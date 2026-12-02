@@ -93,6 +93,7 @@
                             <div class="col-md-3">
                                 <input
                                     type="file"
+                                    :accept="documentAccept"
                                     @change="onAgreementFileChange($event, index)"
                                     v-if="!agreement.path"
                                 />
@@ -136,7 +137,7 @@
                 <div class="form-group dashed">
                     <label class="col-md-2 control-label">Profile Picture:</label>
                     <div class="col-md-6">
-                        <input type="file" accept="image/*" @change="onLogoChange"/>
+                        <input type="file" :accept="imageAccept" @change="onLogoChange"/>
                         <div v-if="form.logoPreview">
                             <img :src="form.logoPreview" style="max-width:100px;"/>
                             <el-button
@@ -153,7 +154,7 @@
                 <div class="form-group dashed">
                     <label class="col-md-2 control-label">Stamp:</label>
                     <div class="col-md-6">
-                        <input type="file" accept="image/*" @change="onStampChange"/>
+                        <input type="file" :accept="imageAccept" @change="onStampChange"/>
                         <div v-if="form.stampPreview">
                             <img :src="form.stampPreview" style="max-width:100px;"/>
                             <el-button
@@ -170,7 +171,7 @@
                 <div class="form-group dashed">
                     <label class="col-md-2 control-label">Signature:</label>
                     <div class="col-md-6">
-                        <input type="file" accept="image/*" @change="onSignatureChange"/>
+                        <input type="file" :accept="imageAccept" @change="onSignatureChange"/>
                         <div v-if="form.signaturePreview">
                             <img :src="form.signaturePreview" style="max-width:100px;"/>
                             <el-button
@@ -253,12 +254,15 @@
 import axios from 'axios'
 import {responseParse} from '../../../mixins/responseParse'
 import {getData} from '../../../mixins/getData'
+import {IMAGE_ACCEPT, DOCUMENT_ACCEPT} from '../../../mixins/fileAccept'
 
 export default {
     props: ['getSaveDataRoute', 'id'],
     data() {
         return {
             loading: false,
+            imageAccept: IMAGE_ACCEPT,
+            documentAccept: DOCUMENT_ACCEPT,
             routes: {},
             form: {
                 id: null,
@@ -318,6 +322,7 @@ export default {
             this.loading = true;
             let formData = new FormData();
             for (let key in this.form) {
+                if (key.endsWith('Preview')) continue;
                 if (['service_agreement', 'logo', 'stamp', 'signature'].includes(key) && this.form[key]) {
                     formData.append(key, this.form[key]);
                 } else if (key === 'agreements') {
@@ -346,7 +351,6 @@ export default {
                     'Content-Type': 'multipart/form-data'
                 }
             }).then(response => {
-                this.loading = false;
                 responseParse(response);
                 setTimeout(() => {
                     window.location.href = '/admin/developers';

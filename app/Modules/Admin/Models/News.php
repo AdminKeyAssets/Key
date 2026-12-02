@@ -4,8 +4,7 @@ namespace App\Modules\Admin\Models;
 
 use App\Modules\Admin\Models\User\Admin;
 use App\Modules\Admin\Models\User\Investor;
-use HTMLPurifier;
-use HTMLPurifier_Config;
+use App\Utilities\SafeHtml;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -41,24 +40,9 @@ class News extends Model implements \OwenIt\Auditing\Contracts\Auditable
     protected function content(): Attribute
     {
         return Attribute::make(
-            get: fn (?string $value) => $value === null ? null : static::purify($value),
-            set: fn (?string $value) => $value === null ? null : static::purify($value),
+            get: fn (?string $value) => $value === null ? null : SafeHtml::purify($value),
+            set: fn (?string $value) => $value === null ? null : SafeHtml::purify($value),
         );
-    }
-
-    private static function purify(string $html): string
-    {
-        static $purifier;
-
-        if (! $purifier) {
-            $config = HTMLPurifier_Config::createDefault();
-            $config->set('Cache.SerializerPath', storage_path('framework/cache'));
-            $config->set('HTML.TargetBlank', true);
-            $config->set('URI.AllowedSchemes', ['http' => true, 'https' => true, 'mailto' => true]);
-            $purifier = new HTMLPurifier($config);
-        }
-
-        return $purifier->purify($html);
     }
 
     public function admin()

@@ -190,6 +190,7 @@
 
 <script>
 import axios from 'axios';
+import { responseParse } from '../../mixins/responseParse';
 import ClassicEditor from '@ckeditor/ckeditor5-build-classic';
 
 export default {
@@ -451,7 +452,7 @@ export default {
                     formData.append('investor_ids', this.form.investor_ids.join(','));
                 }
 
-                // Handle gallery files
+                formData.append('gallery_sent', '1');
                 if (this.files.length > 0) {
                     this.files.forEach((file, index) => {
                         if (file.file) {
@@ -477,20 +478,16 @@ export default {
                         type: 'success'
                     });
 
-                    // Redirect after successful save
                     window.location.href = this.backRoute;
                 } else {
-                    throw new Error(response.data.message || 'Failed to save news');
+                    this.isSubmitting = false;
+                    this.$notify.error({ title: 'Error', message: response.data.message || 'Failed to save news' });
                 }
 
             } catch (error) {
-                console.error('Error saving news:', error);
-                this.$notify.error({
-                    title: 'Error',
-                    message: error.response?.data?.message || 'Failed to save news'
-                });
-            } finally {
                 this.isSubmitting = false;
+                console.error('Error saving news:', error);
+                responseParse(error.response);
             }
         },
 

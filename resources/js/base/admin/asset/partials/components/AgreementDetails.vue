@@ -32,6 +32,7 @@
                     <div class="col-md-3 uppercase-medium">
                         <input
                             type="file"
+                            :accept="documentAccept"
                             @change="onAgreementFileChange($event, index)"
                             v-if="!agreement.attachment"
                         />
@@ -149,6 +150,7 @@
                 <div class="col-md-10 uppercase-medium">
                     <input
                         type="file"
+                        :accept="documentAccept"
                         @change="onOwnershipCertificateChange"
                     />
                     <div v-if="form.ownership_certificate">
@@ -249,6 +251,7 @@
 <script>
 import {Notification} from 'element-ui';
 import { addMonthsNoOverflow } from "../../../../mixins/dates";
+import { DOCUMENT_ACCEPT } from '../../../../mixins/fileAccept';
 
 export default {
     name: 'AgreementFormComponent',
@@ -256,6 +259,7 @@ export default {
 
     data() {
         return {
+            documentAccept: DOCUMENT_ACCEPT,
             previousAgreementStatus: '',
             errorMessage: '',
             updatingTotalPrice: false,

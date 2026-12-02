@@ -24,7 +24,9 @@ class AssetSaleRequest extends FormRequest
     public function rules()
     {
         return [
-            //
+            'sale_date' => ['required', 'date_format:Y/m/d'],
+            'sale_price' => ['required', 'numeric', 'gt:0'],
+            'purchaser' => ['required', 'string', 'max:255'],
         ];
     }
 

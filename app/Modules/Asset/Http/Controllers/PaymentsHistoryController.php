@@ -177,50 +177,29 @@ class PaymentsHistoryController extends BaseController
         $totalScheduledPayments = Payment::where('asset_id', $assetId)->sum('amount');
         $message = 'Payment Added successfully';
         // Calculate the current sum of payment histories and check for overpayment.
+        $existingPayments = PaymentsHistory::where('asset_id', $assetId)->sum('amount');
         if (isset($request->id)) {
             // If updating an existing payment, subtract its current amount.
-            $paymentHistory = PaymentsHistory::where('id', $request->id)->where('asset_id', $assetId)->firstOrFail();
-            $existingPayments = PaymentsHistory::where('asset_id', $assetId)->sum('amount') - $paymentHistory->amount;
-            $sumPayments = $existingPayments + $request->amount;
+            $existingPayments -= PaymentsHistory::where('id', $request->id)->where('asset_id', $assetId)->firstOrFail()->amount;
+        }
+        $sumPayments = round($existingPayments + $request->amount, 2);
+        $totalScheduledPayments = round($totalScheduledPayments, 2);
 
-            if (abs($sumPayments - $totalScheduledPayments) < 0.00001) {
-                $asset = Asset::where('id', $assetId)->first();
-                $asset->update([
-                    'agreement_status' => 'Complete',
-                ]);
+        if ($sumPayments > $totalScheduledPayments) {
+            return response()->json([
+                'errors' => [
+                    'amount' => ['Payment Exceeds the Sum of the Installments Schedule. Please correct the amount, or alter the schedule']
+                ]
+            ], 422);
+        }
 
-                $this->baseData['redirect_to'] = route('asset.index');
-                $message = 'Installment completed.';
-            }
-            if (($existingPayments + $request->amount) > $totalScheduledPayments) {
-                return response()->json([
-                    'errors' => [
-                        'amount' => ['Payment Exceeds the Sum of the Installments Schedule. Please correct the amount, or alter the schedule']
-                    ]
-                ], 422);
-            }
-        } else {
-            // New payment case.
-            $existingPayments = PaymentsHistory::where('asset_id', $assetId)->sum('amount');
-            $sumPayments = $existingPayments + $request->amount;
+        if ($sumPayments == $totalScheduledPayments) {
+            Asset::where('id', $assetId)->first()->update([
+                'agreement_status' => 'Complete',
+            ]);
 
-            if (abs($sumPayments - $totalScheduledPayments) < 0.00001) {
-                $asset = Asset::where('id', $assetId)->first();
-                $asset->update([
-                    'agreement_status' => 'Complete',
-                ]);
-
-                $this->baseData['redirect_to'] = route('asset.index');
-
-                $message = 'Installment completed.';
-            }
-            if (($existingPayments + $request->amount) > $totalScheduledPayments) {
-                return response()->json([
-                    'errors' => [
-                        'amount' => ['Payment Exceeds the Sum of the Installments Schedule. Please correct the amount, or alter the schedule']
-                    ]
-                ], 422);
-            }
+            $this->baseData['redirect_to'] = route('asset.index');
+            $message = 'Installment completed.';
         }
 
         $path = null;

@@ -1,19 +1,5 @@
 <?php
 
-use App\Modules\Admin\Facades\Services\Admin\TextServiceFacade;
-use App\Modules\Attribute\Facades\Admin\Services\Entity\Resource\EntityAttributeValuesFacade;
-use App\Modules\Attribute\Facades\Admin\Services\Entity\SaveEntityAttributeFacade;
-use App\Modules\Base\Facades\Admin\Category\SaveCategoryFacade;
-use App\Modules\Base\Facades\Admin\Image\GetImageWithTypeFacade;
-use App\Modules\Base\Facades\Admin\Image\UploadImageFacade;
-use App\Modules\Base\Facades\Admin\Seo\StoreSeoFacade;
-use App\Modules\Base\Facades\Admin\Slug\StoreSlugFacade;
-use App\Modules\Base\Facades\Admin\Tag\StoreTagFacade;
-use App\Modules\Base\Facades\Admin\Tag\TagDataFacade;
-use App\Modules\Base\Facades\Admin\Translations\TranslationFieldsWithLocaleFacade;
-use App\Modules\Pages\Facades\Services\Admin\PageStoreFacade;
-use App\Modules\Pages\Facades\Services\Admin\StaticPageStoreFacade;
-use App\Modules\Pages\Facades\Services\Client\PageSeoServiceFacade;
 use Intervention\Image\Facades\Image;
 use Intervention\Image\ImageServiceProvider;
 use OwenIt\Auditing\AuditingServiceProvider;
@@ -266,10 +252,6 @@ return [
         'Validator' => Illuminate\Support\Facades\Validator::class,
         'View' => Illuminate\Support\Facades\View::class,
         'Image' => Intervention\Image\Facades\Image::class,
-
-        'UploadImage'                   => UploadImageFacade::class,
-        'StaticPageStore'               => StaticPageStoreFacade::class,
-        'GetImageWithType'              => GetImageWithTypeFacade::class,
 
 
     ],

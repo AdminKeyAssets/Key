@@ -35,14 +35,15 @@ class UpdateRentalPaymentsHelper
                 break;
             }
 
-            if ($amount >= $rental->left_amount) {
+            // left_amount is a DOUBLE, so compare in cents or a month can stay a fraction of a cent unpaid
+            if (round($amount - $rental->left_amount, 2) >= 0) {
                 $appliedToMonths[$rental->number] = $rental->left_amount;
                 $amount -= $rental->left_amount;
                 $rental->status = 1; // Mark as paid
                 $rental->left_amount = 0;
             } else {
                 $appliedToMonths[$rental->number] = $amount;
-                $rental->left_amount -= $amount;
+                $rental->left_amount = round($rental->left_amount - $amount, 2);
                 $amount = 0;
             }
 
@@ -79,7 +80,7 @@ class UpdateRentalPaymentsHelper
 
             if ($rental) {
                 // Restore the rental's left_amount by adding back the amount that was applied during the payment
-                $rental->left_amount += $appliedAmount;
+                $rental->left_amount = round($rental->left_amount + $appliedAmount, 2);
 
                 // Ensure the left_amount does not exceed the original amount of the rental
                 if ($rental->left_amount > $rental->amount) {
@@ -117,9 +118,9 @@ class UpdateRentalPaymentsHelper
             }
 
             if ($rental->amount > $rental->left_amount) {
-                $amountDiff = $rental->amount - $rental->left_amount;
-                $appliedToMonths[$rental->number] = $amountDiff;
-                $amount -= $amountDiff;
+                $applied = min($rental->amount - $rental->left_amount, $amount);
+                $appliedToMonths[$rental->number] = $applied;
+                $amount -= $applied;
             }
         }
 

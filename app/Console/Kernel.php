@@ -2,8 +2,6 @@
 
 namespace App\Console;
 
-use App\Console\Commands\MakeModuleCommand;
-use App\Utilities\ModuleHelper;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Foundation\Application;
@@ -20,13 +18,6 @@ class Kernel extends ConsoleKernel
         //
     ];
 
-    public function __construct(Application $app, Dispatcher $events)
-    {
-        parent::__construct($app, $events);
-
-        $this->commands = array_merge($this->commands, [MakeModuleCommand::class]);
-
-    }
 
 
     /**

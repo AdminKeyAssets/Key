@@ -72,7 +72,7 @@
                                 class="form-control"
                                 type="text"
                                 :disabled="loading"
-                                v-model="priceDisplay"
+                                v-model.lazy="priceDisplay"
                             />
                         </div>
                     </div>
@@ -192,7 +192,7 @@
                             <div class="form-group dashed">
                                 <label class="col-md-2 control-label">Attachment:</label>
                                 <div class="col-md-6 uppercase-medium">
-                                    <input type="file" @change="onAttachmentChange">
+                                    <input type="file" :accept="documentAccept" @change="onAttachmentChange">
                                     <div v-if="form.attachment">
                                         <p v-if="form.attachment"><a :href="form.attachment" target="_blank">View
                                             Attachment</a></p>
@@ -212,6 +212,7 @@
 
 <script>
 import ClassicEditor from '@ckeditor/ckeditor5-build-classic';
+import { DOCUMENT_ACCEPT } from '../../../mixins/fileAccept';
 
 export default {
     props: [
@@ -227,6 +228,7 @@ export default {
     ],
     data() {
         return {
+            documentAccept: DOCUMENT_ACCEPT,
             form: {
                 currency: "USD",
                 size: 0,
@@ -268,7 +270,7 @@ export default {
             set(val) {
                 const num = parseFloat(val);
                 if (!isNaN(num)) {
-                    this.$emit('update-form', { ...this.form, price: num });
+                    this.form.price = num;
                 }
             }
         }

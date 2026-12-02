@@ -33,13 +33,6 @@ class UpdateRenovationPaymentsHelper
 
     }
 
-    public function recalculatePayments(Asset $asset)
-    {
-        $totalPaid = RenovationPayment::where('asset_id', $asset->id)->sum('amount');
-
-        $this->updatePayments($asset, $totalPaid);
-    }
-
     public function recalculatePaymentsAfterDeletion(Asset $asset, $amount)
     {
         $payments = RenovationPayment::where('asset_id', $asset->id)->orderByDesc('id')->get();
@@ -49,9 +42,10 @@ class UpdateRenovationPaymentsHelper
             }
 
             if ($payment->left_amount == 0 && $payment->status == 1) {
-                $amount -= $payment->amount;
+                $reverted = min($payment->amount, $amount);
+                $amount -= $reverted;
                 $payment->status = 0;
-                $payment->left_amount = $payment->amount;
+                $payment->left_amount = $reverted;
             } elseif ($payment->left_amount < $payment->amount && $payment->status == 0) {
                 // Partially paid payment, revert to original amount
                 $remaining = $payment->amount - $payment->left_amount;

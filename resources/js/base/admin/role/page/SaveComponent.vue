@@ -42,7 +42,7 @@
 
 
             <div class="el-form-item registration-btn">
-                <el-button type="primary" @click="save" :disabled="loading || !form.name || !form.permissions" style="margin: 0 1rem">{{ lang.save_text }}</el-button>
+                <el-button type="primary" @click="save" :disabled="loading || !form.name || !(form.permissions && form.permissions.length)" style="margin: 0 1rem">{{ lang.save_text }}</el-button>
             </div>
         </el-form>
     </div>

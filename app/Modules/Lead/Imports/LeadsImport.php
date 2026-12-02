@@ -2,18 +2,14 @@
 
 namespace App\Modules\Lead\Imports;
 
+use App\Modules\Admin\Models\User\Admin;
 use App\Modules\Lead\Models\Lead;
 use Maatwebsite\Excel\Concerns\ToModel;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
 
 class LeadsImport implements ToModel, WithHeadingRow
 {
-    /**
-     * The default admin_id to assign if not provided in the Excel file.
-     *
-     * @var mixed
-     */
-    protected $adminId;
+    protected Admin $user;
 
     /**
      * Valid statuses in the system.
@@ -30,14 +26,9 @@ class LeadsImport implements ToModel, WithHeadingRow
         'Archieve'
     ];
 
-    /**
-     * Constructor receives the current authenticated admin's ID.
-     *
-     * @param mixed $adminId
-     */
-    public function __construct($adminId)
+    public function __construct(Admin $user)
     {
-        $this->adminId = $adminId;
+        $this->user = $user;
     }
 
     /**
@@ -90,7 +81,7 @@ class LeadsImport implements ToModel, WithHeadingRow
             'email'             => $row['email'] ?? null,
             'prefix'            => $prefix,
             'status'            => $status,
-            'admin_id'          => $row['admin_id'] ?? $this->adminId,
+            'admin_id'          => $this->user->hasRole('administrator') ? ($row['admin_id'] ?? $this->user->id) : $this->user->id,
             'marketing_channel' => $row['marketing_channel'] ?? null,
         ]);
     }

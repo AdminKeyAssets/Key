@@ -5,6 +5,7 @@ namespace App\Modules\Lead\Http\Controllers;
 use App\Utilities\PublicUploads;
 use App\Modules\Admin\Http\Controllers\BaseController;
 use App\Modules\Asset\Models\Comment;
+use App\Modules\Lead\Models\Lead;
 use App\Modules\Lead\Models\LeadComment;
 use App\Utilities\ServiceResponse;
 use DB;
@@ -12,7 +13,6 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
-use Exception;
 
 class LeadCommentController extends BaseController
 {
@@ -23,20 +23,14 @@ class LeadCommentController extends BaseController
 
     /**
      * @param Request $request
-     * @param $assetId
+     * @param $leadId
      * @return JsonResponse
      */
-    public function index(Request $request, $assetId)
+    public function index(Request $request, $leadId)
     {
-        $comments = LeadComment::query()
-            ->with(['admin' => function ($query) {
-                $query->select('id', 'name');
-            }])
-            ->where('lead_id', $assetId)
-            ->orderBy('id', 'desc')
-            ->get();
+        $this->findLead($leadId);
 
-        return ServiceResponse::jsonNotification('', 200, $comments);
+        return ServiceResponse::jsonNotification('', 200, $this->comments($leadId));
     }
 
     /**
@@ -46,6 +40,8 @@ class LeadCommentController extends BaseController
      */
     public function store(Request $request, $leadId)
     {
+        $this->findLead($leadId);
+
         $request->validate([
             'attachment' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png,webp,doc,docx,xls,xlsx', 'max:20480'],
         ]);
@@ -66,15 +62,7 @@ class LeadCommentController extends BaseController
             'author_name' => $user->name . ' ' . $user->surname,
         ]);
 
-        $comments = LeadComment::query()
-            ->with(['admin' => function ($query) {
-                $query->select('id', 'name');
-            }])
-            ->where('lead_id', $leadId)
-            ->orderBy('id', 'desc')
-            ->get();
-
-        return ServiceResponse::jsonNotification('Comment Added successfully', 200, $comments);
+        return ServiceResponse::jsonNotification('Comment Added successfully', 200, $this->comments($leadId));
     }
 
     /**
@@ -85,19 +73,28 @@ class LeadCommentController extends BaseController
      */
     public function destroy(Request $request, $leadId, $commentId)
     {
-        try {
-            LeadComment::where('lead_id', $leadId)->findOrFail($commentId)->delete();
-        } catch (\Exception $ex) {
-            throw new Exception($ex->getMessage(), 0, $ex);
-        }
-        $comments = LeadComment::query()
+        $this->findLead($leadId);
+
+        $comment = LeadComment::where('lead_id', $leadId)->findOrFail($commentId);
+        abort_unless(Auth::user()->hasRole('administrator') || (int) $comment->admin_id === (int) Auth::id(), 403);
+        $comment->delete();
+
+        return ServiceResponse::jsonNotification('Deleted successfully', 200, $this->comments($leadId));
+    }
+
+    private function findLead($leadId): Lead
+    {
+        return Lead::ownedBy(Auth::user())->findOrFail($leadId);
+    }
+
+    private function comments($leadId)
+    {
+        return LeadComment::query()
             ->with(['admin' => function ($query) {
                 $query->select('id', 'name');
             }])
             ->where('lead_id', $leadId)
             ->orderBy('id', 'desc')
             ->get();
-
-        return ServiceResponse::jsonNotification('Deleted successfully', 200, $comments);
     }
 }

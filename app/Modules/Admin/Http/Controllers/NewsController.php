@@ -230,14 +230,14 @@ class NewsController extends BaseController
             ];
 
             if ($request->get('id')) {
-                $news = News::with(['investors', 'images'])->findOrFail($request->get('id'));
+                $news = News::with($this->editorRelations())->findOrFail($request->get('id'));
 
                 // Check permissions
                 if (!$this->canAccessNews($news)) {
                     return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
                 }
 
-                $this->baseData['item'] = $news;
+                $this->baseData['item'] = $news->makeHidden(['admin', 'manager', 'developer']);
                 $this->baseData['item']['investor_ids'] = $news->investors->pluck('id')->toArray();
 
                 // Check if user can edit this news
@@ -331,11 +331,6 @@ class NewsController extends BaseController
                 // This will be handled differently for new vs existing news below
             }
 
-            // Set published_at if status is published
-            if ($request->status === 'published') {
-                $newsData['published_at'] = now();
-            }
-
             if ($request->id) {
                 $news = News::findOrFail($request->id);
 
@@ -353,11 +348,19 @@ class NewsController extends BaseController
                     // If it was created by a developer, we don't touch developer_id
                 }
 
+                if ($request->status === 'published' && ! $news->published_at) {
+                    $newsData['published_at'] = now();
+                }
+
                 // Don't update created_by fields when editing existing news
                 $news->update($newsData);
             } else {
                 // For new news, set creator information
                 $newsData['admin_id'] = Auth::id();
+
+                if ($request->status === 'published') {
+                    $newsData['published_at'] = now();
+                }
                 
                 // Set created_by_type only for new news
                 if (Auth::user()->hasRole('administrator')) {
@@ -441,10 +444,13 @@ class NewsController extends BaseController
      */
     private function handleNewsImages(News $news, Request $request)
     {
-        if (!$request->has('gallery')) {
-            // No gallery data provided, keep existing images
+        // An empty gallery sends no 'gallery' key, so the form also sends gallery_sent to tell "all removed" from "not edited"
+        if (!$request->has('gallery') && !$request->boolean('gallery_sent')) {
             return;
         }
+
+        $gallery = (array) $request->input('gallery', []) + (array) $request->file('gallery', []);
+        ksort($gallery);
 
         // Get existing images for comparison
         $existingImages = $news->images->keyBy('image');
@@ -452,7 +458,7 @@ class NewsController extends BaseController
         $newImages = [];
 
         // Process gallery data to determine what to keep and what's new
-        foreach ($request->gallery as $index => $file) {
+        foreach ($gallery as $index => $file) {
             if (gettype($file) == 'string') {
                 // This is an existing image URL - keep it
                 $imagesToKeep[] = $file;
@@ -473,7 +479,7 @@ class NewsController extends BaseController
         }
 
         // Update order for existing images and add new images
-        foreach ($request->gallery as $index => $file) {
+        foreach ($gallery as $index => $file) {
             $imagePath = null;
             $fileName = null;
 
@@ -603,6 +609,24 @@ class NewsController extends BaseController
 
         return response()->json(ServiceResponse::success($this->baseData));
     }
+    private function authorRelations(): array
+    {
+        return [
+            'admin:id,name,surname,full_name',
+            'manager:id,name,surname,full_name',
+            'developer:id,name',
+        ];
+    }
+
+    private function editorRelations(): array
+    {
+        return [
+            ...$this->authorRelations(),
+            'images',
+            'investors' => fn ($query) => $query->select('investors.id', 'investors.name', 'investors.surname', 'investors.full_name'),
+        ];
+    }
+
     private function canAccessNews(News $news)
     {
         if (Auth::user()->hasRole('administrator')) {
@@ -762,10 +786,10 @@ class NewsController extends BaseController
 
             if ($request->get('id')) {
                 $news = News::forDeveloper($developerId)
-                    ->with(['investors', 'images'])
+                    ->with($this->editorRelations())
                     ->findOrFail($request->get('id'));
 
-                $this->baseData['item'] = $news;
+                $this->baseData['item'] = $news->makeHidden(['admin', 'manager', 'developer']);
                 $this->baseData['item']['investor_ids'] = $news->investors->pluck('id')->toArray();
                 
                 // Developers can only edit news they created themselves
@@ -1005,15 +1029,16 @@ class NewsController extends BaseController
             if ($id) {
                 // Load existing news for viewing (only published news attached to investor)
                 $news = News::published()
-                    ->with(['admin', 'manager', 'images', 'investors'])
+                    ->with([...$this->authorRelations(), 'images'])
                     ->forInvestor($investorId)
                     ->findOrFail($id);
 
                 // Mark news as read by this investor
                 $news->markAsReadByInvestor($investorId);
 
-                $item = $news->toArray();
-                
+                // Built field by field: the news is shared with other investors, who must stay invisible here
+                $item = $news->only(['id', 'title', 'content', 'status', 'thumbnail', 'published_at', 'created_at', 'updated_at', 'created_by_name', 'manager_name']);
+
                 // Format images for frontend
                 if ($news->images) {
                     $item['images'] = $news->images->map(function ($image) {
@@ -1026,11 +1051,6 @@ class NewsController extends BaseController
                             'is_thumbnail' => $image->is_thumbnail
                         ];
                     })->toArray();
-                }
-
-                // Format investors for frontend
-                if ($news->investors) {
-                    $item['investor_ids'] = $news->investors->pluck('id')->toArray();
                 }
 
                 return response()->json([

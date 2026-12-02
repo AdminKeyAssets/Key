@@ -102,6 +102,11 @@ class Asset extends Model
         return $this->hasOne(Tenant::class);
     }
 
+    public function activeTenant()
+    {
+        return $this->hasOne(Tenant::class)->ofMany(['id' => 'max'], fn ($q) => $q->where('status', 1));
+    }
+
     public function paymentsHistories()
     {
         return $this->hasMany(PaymentsHistory::class);

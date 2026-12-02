@@ -45,7 +45,7 @@
                                            @click="removeFile"
                                 ></el-button>
                             </p>
-                            <input v-else type="file" class="form-control" @change="onFileChange">
+                            <input v-else type="file" class="form-control" :accept="documentAccept" @change="onFileChange">
                         </div>
                     </div>
                 </el-form>
@@ -62,6 +62,7 @@
 <script>
 import axios from 'axios';
 import { responseParse } from '../../../../mixins/responseParse';
+import { DOCUMENT_ACCEPT } from '../../../../mixins/fileAccept';
 
 export default {
     props: {
@@ -69,6 +70,7 @@ export default {
     },
     data() {
         return {
+            documentAccept: DOCUMENT_ACCEPT,
             visible: false,
             loading: false,
             form: {
@@ -125,10 +127,9 @@ export default {
                     }, 1000);
 
                 } catch (error) {
+                    this.loading = false;
                     responseParse(error.response);
                     console.error(error);
-                } finally {
-                    this.loading = false;
                 }
             });
         }

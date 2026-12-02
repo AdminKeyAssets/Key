@@ -189,6 +189,7 @@
                                                                     </el-button>
                                                                 </p>
                                                                 <input v-else type="file" class="form-control"
+                                                                       :accept="documentAccept"
                                                                        @change="onFileChange">
                                                             </div>
                                                         </div>
@@ -579,6 +580,7 @@ import MapMarker from "../../../components/admin/MapMarker.vue";
 import ImageModal from "../../../components/admin/ImageModal.vue";
 import ImageBox from "../../../components/admin/ImageBox.vue";
 import axios from "axios";
+import { DOCUMENT_ACCEPT } from '../../../mixins/fileAccept'
 
 export default {
     components: {
@@ -623,7 +625,8 @@ export default {
             showInvestments: false,
             showRentals: false,
             showCurrentValues: false,
-            showAgreementDetails: true
+            showAgreementDetails: true,
+            documentAccept: DOCUMENT_ACCEPT
         }
     },
     created() {
@@ -752,8 +755,10 @@ export default {
                     setTimeout(() => {
                         window.location.reload();
                     }, 1000);
+                }).catch(error => {
+                    responseParse(error.response);
                 });
-            });
+            }).catch(() => {});
         },
         async deleteSale(assetId) {
             this.$confirm('Are you sure?', 'You are deleting a sale', {
@@ -766,8 +771,10 @@ export default {
                     setTimeout(() => {
                         window.location.reload();
                     }, 1000);
+                }).catch(error => {
+                    responseParse(error.response);
                 });
-            });
+            }).catch(() => {});
         },
         async save() {
             this.$refs.saleForm.validate(async (valid) => {
@@ -777,7 +784,7 @@ export default {
                 for (let key in this.form) {
                     formData.append(key, this.form[key]);
                 }
-                formData.append('asset_id', this.assetId);
+                formData.append('asset_id', this.id);
                 try {
                     const response = await axios.post(`/assets/sell/${this.id}`, formData, {
                         headers: {'Content-Type': 'multipart/form-data'}

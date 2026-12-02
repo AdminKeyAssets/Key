@@ -132,7 +132,7 @@ class RentalPaymentsHistoryController extends BaseController
                     ->where('payment_date', '<', date('Y/m/d'))
                     ->sum('left_amount') : $firstUnpaid->left_amount);
 
-            $existingPayments = RentalPaymentsHistory::where('asset_id', $assetId)->where('status', 1)->sum('amount');
+            $existingPayments = $this->currentTenantPayments($assetId)->sum('amount');
             $totalRentals = Rental::where('asset_id', $assetId)->sum('amount');
             $this->baseData['totalAmountToPay'] = $totalRentals - $existingPayments;
 
@@ -160,15 +160,24 @@ class RentalPaymentsHistoryController extends BaseController
     {
         $message = 'Payment Added successfully';
         // Calculate the total expected rental amount for the asset.
-        $totalRentals = Rental::where('asset_id', $assetId)->sum('amount');
+        $totalRentals = round(Rental::where('asset_id', $assetId)->sum('amount'), 2);
+        $tenant = Tenant::where('asset_id', $assetId)->where('status', 1)->orderByDesc('id')->first();
+
+        if (!$tenant && !isset($request->id)) {
+            return response()->json([
+                'errors' => [
+                    'amount' => ['This asset has no active tenant. Add a tenant before recording rent payments.']
+                ]
+            ], 422);
+        }
 
         // Check if updating an existing payment.
         if (isset($request->id)) {
             $paymentHistory = RentalPaymentsHistory::where('asset_id', $assetId)->findOrFail($request->id);
             // Sum of all payments minus the payment we're about to update.
-            $existingPayments = RentalPaymentsHistory::where('asset_id', $assetId)->where('status', 1)->sum('amount') - $paymentHistory->amount;
+            $existingPayments = $this->currentTenantPayments($assetId)->whereKeyNot($paymentHistory->id)->sum('amount');
 
-            if (($existingPayments + $request->amount) == $totalRentals) {
+            if (round($existingPayments + $request->amount, 2) == $totalRentals) {
 
                 // Uncomment to return complete rent
 //                $request = new Request([
@@ -181,7 +190,7 @@ class RentalPaymentsHistoryController extends BaseController
                 $message = 'Rent completed. Please complete the rent or prolong the rents schedule;';
             }
 
-            if (($existingPayments + $request->amount) > $totalRentals) {
+            if (round($existingPayments + $request->amount, 2) > $totalRentals) {
                 return response()->json([
                     'errors' => [
                         'amount' => ['Payment Exceeds the Sum of the Installments Schedule. Please correct the amount, or alter the schedule']
@@ -190,10 +199,9 @@ class RentalPaymentsHistoryController extends BaseController
             }
         } else {
             // Check for new payment.
-            $existingPayments = RentalPaymentsHistory::where('asset_id', $assetId)->where('status', 1)->sum('amount');
+            $existingPayments = $this->currentTenantPayments($assetId)->sum('amount');
 
-
-            if (($existingPayments + $request->amount) == $totalRentals) {
+            if (round($existingPayments + $request->amount, 2) == $totalRentals) {
                 // Uncomment to return complete rent
 
 //                $request = new Request([
@@ -207,7 +215,7 @@ class RentalPaymentsHistoryController extends BaseController
 
                 $message = 'Rent completed. Please complete the rent or prolong the rents schedule;';
             }
-            if (($existingPayments + $request->amount) > $totalRentals) {
+            if (round($existingPayments + $request->amount, 2) > $totalRentals) {
                 return response()->json([
                     'errors' => [
                         'amount' => ['Payment Exceeds the Sum of the Installments Schedule. Please correct the amount, or alter the schedule']
@@ -263,11 +271,6 @@ class RentalPaymentsHistoryController extends BaseController
                 $path = Storage::url($path);
             }
 
-            $asset = Asset::where('id', $assetId)->first();
-            $tenant = Tenant::where('asset_id', $asset->id)
-                ->where('status', 1)
-                ->orderByDesc('id')->first();
-
             $paymentHistory = RentalPaymentsHistory::create([
                 'asset_id' => $assetId,
                 'date' => $request->date,
@@ -293,6 +296,13 @@ class RentalPaymentsHistoryController extends BaseController
         $this->baseData['item'] = $paymentHistory;
 
         return ServiceResponse::jsonNotification($message, 200, $this->baseData);
+    }
+
+    private function currentTenantPayments($assetId)
+    {
+        $tenantId = Tenant::where('asset_id', $assetId)->where('status', 1)->orderByDesc('id')->value('id');
+
+        return RentalPaymentsHistory::where('asset_id', $assetId)->where('status', 1)->where('tenant_id', $tenantId);
     }
 
     /**

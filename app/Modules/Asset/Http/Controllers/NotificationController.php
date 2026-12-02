@@ -11,10 +11,11 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\Auth;
 
 class NotificationController extends BaseController
 {
+    private const LIMIT = 200;
+
     public function __construct()
     {
         parent::__construct();
@@ -23,27 +24,15 @@ class NotificationController extends BaseController
     public function payment()
     {
         $tenDaysFromNow = Carbon::now()->addDays(10)->format('Y/m/d');
-        $user = auth('investor')->user();
+        $user = auth()->user();
 
-        if (!$user) {
-            $user = auth('admin')->user();
-        }
-
-        $query = Payment::query();
-
-        if (Auth::guard('investor')->check()) {
-            $query->whereHas('asset', function ($q) use ($user) {
-                $q->where('investor_id', $user->id);
-            });
-        } elseif (Auth::guard('admin')->check()) {
-            if ($user->hasRole('Asset Manager')) {
-                $query->whereHas('asset', fn ($q) => $q->visibleTo($user->id));
-            }
-        }
-
-        $payments = $query->where('payment_date', '<=', $tenDaysFromNow)
+        $payments = Payment::query()
+            ->whereHas('asset', fn ($q) => $q->accessibleBy($user))
+            ->where('payment_date', '<=', $tenDaysFromNow)
             ->where('status', false)
-            ->with('asset')
+            ->with('asset.investors')
+            ->orderBy('payment_date')
+            ->limit(self::LIMIT)
             ->get()
             ->map(function ($payment) {
                 $investors = $payment->asset->investors;
@@ -70,27 +59,15 @@ class NotificationController extends BaseController
     {
         $tenDaysFromNow = Carbon::now()->addDays(10)->format('Y/m/d');
 
-        $user = auth('investor')->user();
+        $user = auth()->user();
 
-        if (!$user) {
-            $user = auth('admin')->user();
-        }
-
-        $query = Rental::query();
-
-        if (Auth::guard('investor')->check()) {
-            $query->whereHas('asset', function ($q) use ($user) {
-                $q->where('investor_id', $user->id);
-            });
-        } elseif (Auth::guard('admin')->check()) {
-            if ($user->hasRole('Asset Manager')) {
-                $query->whereHas('asset', fn ($q) => $q->visibleTo($user->id));
-            }
-        }
-
-        $rentals = $query->where('payment_date', '<=', $tenDaysFromNow)
+        $rentals = Rental::query()
+            ->whereHas('asset', fn ($q) => $q->accessibleBy($user))
+            ->where('payment_date', '<=', $tenDaysFromNow)
             ->where('status', false)
-            ->with(['asset.tenant'])
+            ->with(['asset.activeTenant', 'asset.investors'])
+            ->orderBy('payment_date')
+            ->limit(self::LIMIT)
             ->get()
             ->map(function ($rental) {
 //                $investor = Investor::where('id', $rental->asset->investor_id)->first();
@@ -101,9 +78,8 @@ class NotificationController extends BaseController
                     $investorNames[] = $investor->name . ' ' . $investor->surname;
                 }
                 $investorNames = implode(' / ', $investorNames);
-                $tenant = $rental->asset->tenant;
+                $tenant = $rental->asset->activeTenant;
                 if ($tenant) {
-                    $tenant = $tenant->first();
                     return [
                         'amount' => $rental->amount,
                         'currency' => $rental->currency,

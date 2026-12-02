@@ -4,6 +4,7 @@ namespace App\Modules\Asset\Http\Controllers;
 
 use App\Utilities\PublicUploads;
 use App\Modules\Admin\Http\Controllers\BaseController;
+use App\Modules\Asset\Http\Controllers\Concerns\LocksAsset;
 use App\Modules\Admin\Models\User\Investor;
 use App\Modules\Asset\Http\Requests\InvestmentRequest;
 use App\Modules\Asset\Models\Asset;
@@ -21,6 +22,8 @@ use Exception;
 
 class InvestmentController extends BaseController
 {
+    use LocksAsset;
+
 
     /**
      * @var string
@@ -125,6 +128,11 @@ class InvestmentController extends BaseController
      */
     public function store(InvestmentRequest $request, $assetId)
     {
+        return $this->withAssetLock($assetId, fn () => $this->saveInvestment($request, $assetId));
+    }
+
+    private function saveInvestment(InvestmentRequest $request, $assetId)
+    {
         $path = null;
 
         $currentValue = CurrentValue::where('asset_id', $assetId)->orderBy('id', 'desc')->first();
@@ -159,12 +167,14 @@ class InvestmentController extends BaseController
                 $path = $investment->attachment;
             }
 
-            if ($request->status === 'Renovation' && $investment->status !== 'Renovation') {
+            $valueChange = ($request->status === 'Renovation' ? (float)$request->amount : 0)
+                - ($investment->status === 'Renovation' ? (float)$investment->amount : 0);
 
+            if ($valueChange != 0) {
                 $currentValue->update([
-                    'value' => $currentValueAmount + $request->amount,
+                    'value' => $currentValueAmount + $valueChange,
                 ]);
-                Asset::where('id', $assetId)->update(['current_value' => $currentValueAmount + $request->amount]);
+                Asset::where('id', $assetId)->update(['current_value' => $currentValueAmount + $valueChange]);
             }
 
             $investment->update([
@@ -281,6 +291,11 @@ class InvestmentController extends BaseController
      * @return JsonResponse
      */
     public function destroy(Request $request)
+    {
+        return $this->withAssetLock($request->route('asset'), fn () => $this->deleteInvestment($request));
+    }
+
+    private function deleteInvestment(Request $request)
     {
         try {
             $investment = Investment::where('asset_id', $request->route('asset'))->findOrFail($request->get('id'));

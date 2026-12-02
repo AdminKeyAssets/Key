@@ -9,6 +9,7 @@ use App\Modules\Admin\Exports\RevenueRentalExport;
 use App\Modules\Admin\Http\Controllers\BaseController;
 use App\Modules\Admin\Models\Country;
 use App\Modules\Admin\Models\User\Admin;
+use App\Modules\Admin\Models\User\Developer;
 use App\Modules\Admin\Models\User\Investor;
 use App\Modules\Asset\Models\Asset;
 use App\Modules\Asset\Models\AssetAgreement;
@@ -86,8 +87,8 @@ class RevenueController extends BaseController
                 $query->whereIn('id', $investors);
             });
         } else {
-            $paginatedAssets = Asset::where('status', 'completed')->orderByDesc('id');
-            $allAssets = Asset::where('status', 'completed')->orderByDesc('id');
+            $paginatedAssets = Asset::accessibleBy($user)->where('status', 'completed')->orderByDesc('id');
+            $allAssets = Asset::accessibleBy($user)->where('status', 'completed')->orderByDesc('id');
         }
 
         if ($request->asset && $request->asset != 'all') {
@@ -405,7 +406,7 @@ class RevenueController extends BaseController
                 $paid = $paid->where('date', '<=', $endDate);
                 $allInvestments = $allInvestments->where('date', '<=', $endDate);
                 $renovationInvestment = $renovationInvestment->where('date', '<=', $endDate);
-                $renovationPayments = $renovationPayments->where('date', '<=', $startDate);
+                $renovationPayments = $renovationPayments->where('date', '<=', $endDate);
             }
 
             if ($asset->sale_status === 'sold') {
@@ -484,7 +485,7 @@ class RevenueController extends BaseController
                 $paid = $paid->where('date', '<=', $endDate);
                 $allInvestments = $allInvestments->where('date', '<=', $endDate);
                 $renovationInvestment = $renovationInvestment->where('date', '<=', $endDate);
-                $renovationPayments = $renovationPayments->where('date', '<=', $startDate);
+                $renovationPayments = $renovationPayments->where('date', '<=', $endDate);
             }
 
             if ($asset->sale_status === 'sold') {
@@ -704,7 +705,8 @@ class RevenueController extends BaseController
                     $this->baseData['item']['other_investment'] = $otherInvestments;
                     $this->baseData['item']['renovation'] = $renovationInvestment;
 
-                    $paidPercent = fmod(($paid / $asset->total_price) * 100, 1) == 0 ? number_format(($paid / $asset->total_price) * 100, 0) : number_format(($paid / $asset->total_price) * 100, 2);
+                    $paidRatio = $asset->total_price > 0 ? ($paid / $asset->total_price) * 100 : 0;
+                    $paidPercent = fmod($paidRatio, 1) == 0 ? number_format($paidRatio, 0) : number_format($paidRatio, 2);
                     $investors = $asset->investors;
                     $investorNames = [];
                     foreach ($investors as $investor) {
@@ -734,6 +736,11 @@ class RevenueController extends BaseController
                 $this->baseData['tenants'] = $tenantData;
                 $this->baseData['investments'] = $investments;
                 $this->baseData['current_values'] = $currentValues;
+
+                if (auth()->user() instanceof Developer) {
+                    $asset->unsetRelation('investors')->unsetRelation('investments')->unsetRelation('rentalPaymentsHistories')->unsetRelation('tenant');
+                    $this->baseData['tenants'] = $this->baseData['investments'] = [];
+                }
             }
 
         } catch (\Exception $ex) {
@@ -806,8 +813,16 @@ class RevenueController extends BaseController
         $tenant = Tenant::findOrFail($tenantId);
         abort_unless(Asset::accessibleBy(auth()->user())->whereKey($tenant->asset_id)->exists(), 404);
 
-        $tenant->delete();
-        RentalPaymentsHistory::where('tenant_id', $tenantId)->delete();
+        if ($tenant->status) {
+            return response()->json([
+                'errors' => ['tenant' => ['Complete the active rent before deleting it.']]
+            ], 422);
+        }
+
+        DB::transaction(function () use ($tenant) {
+            RentalPaymentsHistory::where('asset_id', $tenant->asset_id)->where('tenant_id', $tenant->id)->delete();
+            $tenant->delete();
+        });
 
         return ServiceResponse::jsonNotification('Deleted successfully', 200, $this->baseData);
     }

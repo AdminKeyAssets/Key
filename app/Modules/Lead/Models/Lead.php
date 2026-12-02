@@ -3,6 +3,7 @@
 namespace App\Modules\Lead\Models;
 
 use App\Modules\Admin\Models\User\Admin;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 class Lead extends Model
@@ -18,7 +19,12 @@ class Lead extends Model
         'status',
         'marketing_channel',
     ];
-    
+
+    public function scopeOwnedBy(Builder $query, Admin $user): Builder
+    {
+        return $user->hasRole('administrator') ? $query : $query->where($query->qualifyColumn('admin_id'), $user->id);
+    }
+
     /**
      * Set the name attribute and update full_name
      *

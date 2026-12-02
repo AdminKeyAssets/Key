@@ -38,6 +38,7 @@ class LeadRequestApi extends FormRequest
         return [
              'name' => 'required',
              'surname' => 'required',
+            'email' => 'nullable|email|max:255',
             'phone' => 'required',
             'prefix' => 'required',
             'marketing_channel' => 'required',

@@ -86,7 +86,7 @@
             <div class="form-group dashed">
                 <label class="col-md-1 control-label">Profile Picture:</label>
                 <div class="col-md-10 uppercase-medium">
-                    <input type="file" @change="onProfilePictureChange" accept="image/*">
+                    <input type="file" @change="onProfilePictureChange" :accept="imageAccept">
                     <div v-if="form.profile_picture">
                         <img v-if="form.profilePicturePreview" :src="form.profilePicturePreview" alt="Icon Preview" style="max-width: 100px;"/>
                         <img v-else :src="form.profile_picture" alt="Icon Preview" style="max-width: 100px;"/>
@@ -111,6 +111,7 @@
 <script>
     import {responseParse} from '../../../mixins/responseParse'
     import {getData} from '../../../mixins/getData'
+    import {IMAGE_ACCEPT} from '../../../mixins/fileAccept'
     import {hasPermission} from '../../../mixins/hasPermission'
     import {Notification} from 'element-ui'
 
@@ -124,6 +125,7 @@
             return {
                 data: [],
                 loading: false,
+                imageAccept: IMAGE_ACCEPT,
                 lang: {},
                 routes: {},
                 options: {},
@@ -208,6 +210,7 @@
 
                 let formData = new FormData();
                 for (let key in this.form) {
+                    if (key.endsWith('Preview')) continue;
                     if (key === 'profile_picture' && this.form[key]) {
                         formData.append(key, this.form[key]);
                     } else {
@@ -220,7 +223,6 @@
                         'Content-Type': 'multipart/form-data'
                     }
                 }).then(response => {
-                    this.loading = false;
                     responseParse(response);
                     setTimeout(() => {
                         window.location.href ='/admin/users';

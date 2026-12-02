@@ -10,8 +10,8 @@ Route::prefix('assets')->name('asset.')->group(function () {
     Route::get('/create', $controller . '@create')->name('create')->middleware(['permission:' . getPermissionKey($moduleName, 'create', true)]);
     Route::post('/create-data', $controller . '@createData')->name('create_data')->middleware('asset.access:id');
     Route::get('/edit/{id?}', $controller . '@edit')->name('edit')->middleware(['permission:' . getPermissionKey($moduleName, 'update', true)])->middleware('asset.access:id');
-    Route::get('/developer_access/{id?}', $controller . '@developerAccess')->name('developer_access')->middleware(['auth:developer,admin'])->middleware('asset.access:id');
-    Route::post('/developer_access_bulk/{id?}', $controller . '@developerAccessBulk')->name('developer_access_bulk')->middleware(['auth:admin'])->middleware('asset.access:id');
+    Route::get('/developer_access/{id?}', $controller . '@developerAccess')->name('developer_access')->middleware(['auth:admin', 'permission:' . getPermissionKey($moduleName, 'update', true)])->middleware('asset.access:id');
+    Route::post('/developer_access_bulk/{id?}', $controller . '@developerAccessBulk')->name('developer_access_bulk')->middleware(['auth:admin', 'permission:' . getPermissionKey($moduleName, 'update', true)])->middleware('asset.access:id');
     Route::post('/sell/{id?}', $controller . '@sell')->name('sell')->middleware(['permission:' . getPermissionKey($moduleName, 'update', true)])->middleware('asset.access:id');
     Route::post('/delete/sell/{id?}', $controller . '@deleteSell')->name('deleteSell')->middleware(['permission:' . getPermissionKey($moduleName, 'update', true)])->middleware('asset.access:id');
     Route::get('/view/{id?}', $controller . '@view')->name('view')->middleware(['permission:' . getPermissionKey($moduleName, 'view', true)])->middleware('asset.access:id');
@@ -99,10 +99,11 @@ Route::prefix('assets')->name('asset.')->group(function () {
     //Complete
     Route::post('/{asset}/rental/complete', $leaseController . '@complete')->name('rental.complete')->middleware(['permission:' . getPermissionKey($leaseModuleName, 'update', true)]);
     //Export Rentals
+    // Developers never see tenant or rent data; investors export these from their asset page
     Route::get('/{asset}/rental/export', $leaseController . '@export')
-        ->name('export');
+        ->name('export')->middleware(['auth:admin,investor']);
     Route::get('/{asset}/rental-payments-history/export', $leaseController . '@exportHistory')
-        ->name('export.history');
+        ->name('export.history')->middleware(['auth:admin,investor']);
 
 
     $renovationPaymentsController = 'RenovationPaymentsHistoryController';
@@ -118,13 +119,11 @@ Route::prefix('assets')->name('asset.')->group(function () {
     Route::post('/{asset}/renovation/store', $renovationPaymentsController . '@store')->name('renovation.store')->middleware(['permission:' . getPermissionKey($renovationPaymentsModuleName, 'create', true)]);
     // Delete
     Route::post('/{asset}/renovation/delete', $renovationPaymentsController . '@destroy')->name('renovation.delete')->middleware(['permission:' . getPermissionKey($renovationPaymentsModuleName, 'delete', true)]);
-    //Complete
-    Route::post('/{asset}/renovation/complete', $renovationPaymentsController . '@complete')->name('renovation.complete')->middleware(['permission:' . getPermissionKey($renovationPaymentsModuleName, 'update', true)]);
     //Export renovations
     Route::get('/{asset}/renovation/export', $renovationPaymentsController . '@export')
-        ->name('export');
+        ->name('export')->middleware(['auth:admin,investor']);
     Route::get('/{asset}/renovation-payments-history/export', $renovationPaymentsController . '@exportHistory')
-        ->name('export.history');
+        ->name('export.history')->middleware(['auth:admin,investor']);
 
 
     $revenueController = 'RevenueController';
@@ -146,9 +145,9 @@ Route::prefix('assets')->name('asset.')->group(function () {
     Route::post('/revenues/rental/delete/{id?}', $revenueController . '@deleteRental')->middleware(['auth:admin', 'permission:' . getPermissionKey('rental', 'delete', true)]);
 
     Route::get('/revenues/{id?}/rentals/export', $revenueController . '@exportRentals')
-        ->name('revenue_export_rentals')->middleware('asset.access:id');
+        ->name('revenue_export_rentals')->middleware(['auth:admin,investor'])->middleware('asset.access:id');
     Route::get('/revenues/{id?}/investments/export', $revenueController . '@exportInvestments')
-        ->name('revenue_export_investments')->middleware('asset.access:id');
+        ->name('revenue_export_investments')->middleware(['auth:admin,investor'])->middleware('asset.access:id');
     Route::get('/revenues/{id?}/asset-value-history/export', $revenueController . '@exportAssetValueHistory')
         ->name('revenue_export_asset_value_history')->middleware('asset.access:id');
     Route::get('/revenues/investor/filter-options', $revenueController . '@investorFilterOptions')

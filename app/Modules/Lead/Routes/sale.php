@@ -8,7 +8,7 @@ Route::prefix('sale')->name('sale.')->group(function () {
     Route::get('/list', $controller . '@index')->name('index')->middleware(['permission:' . getPermissionKey($moduleName, 'index', true)]);
     //Create/Update view.
     Route::get('/create', $controller . '@create')->name('create')->middleware(['permission:' . getPermissionKey($moduleName, 'create', true)]);
-    Route::post('/create-data', $controller . '@createData')->name('create_data');
+    Route::post('/create-data', $controller . '@createData')->name('create_data')->middleware(['permission:' . implode('|', [getPermissionKey($moduleName, 'view', true), getPermissionKey($moduleName, 'create', true), getPermissionKey($moduleName, 'update', true)])]);
     Route::get('/edit/{id?}', $controller . '@edit')->name('edit')->middleware(['permission:' . getPermissionKey($moduleName, 'update', true)]);
     Route::get('/view/{id?}', $controller . '@view')->name('view')->middleware(['permission:' . getPermissionKey($moduleName, 'view', true)]);
 //

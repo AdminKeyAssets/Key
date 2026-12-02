@@ -52,6 +52,12 @@ class InvestorLoginController extends \App\Http\Controllers\Auth\LoginController
     {
         $this->validateLogin($request);
 
+        if ($this->hasTooManyLoginAttempts($request)) {
+            $this->fireLockoutEvent($request);
+
+            return $this->sendLockoutResponse($request);
+        }
+
         // Check if a developer with these credentials exists
         $developerCredentials = [
             'username' => $request->input($this->username()),
@@ -90,6 +96,8 @@ class InvestorLoginController extends \App\Http\Controllers\Auth\LoginController
         if ($this->attemptLogin($request)) {
             return $this->sendLoginResponse($request);
         }
+
+        $this->incrementLoginAttempts($request);
 
         return $this->sendFailedLoginResponse($request);
     }

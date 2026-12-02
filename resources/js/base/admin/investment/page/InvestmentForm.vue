@@ -135,7 +135,6 @@ export default {
                         }
                     }, 1000);
 
-                    this.loading = false;
                 })
                 .catch(error => {
                     this.loading = false;

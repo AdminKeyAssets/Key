@@ -6,6 +6,7 @@ use App\Utilities\PublicUploads;
 use App\Modules\Admin\Http\Controllers\BaseController;
 use App\Modules\Admin\Http\Requests\Developer\SaveDeveloperRequest;
 use App\Modules\Admin\Models\DeveloperAgreement;
+use App\Modules\Admin\Models\News;
 use App\Modules\Admin\Models\User\Admin;
 use App\Modules\Admin\Models\User\Developer;
 use App\Modules\Asset\Models\Asset;
@@ -14,6 +15,7 @@ use App\Utilities\ServiceResponse;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
@@ -285,6 +287,12 @@ class DeveloperController extends BaseController
                 throw new \Exception('Developer not found');
             }
 
+            // News keeps its history and stays visible to investors; it only loses the deleted developer
+            DB::transaction(function () use ($developer) {
+                News::withTrashed()->where('developer_id', $developer->id)->update(['developer_id' => null]);
+                $developer->delete();
+            });
+
             // Delete associated files
             app(PublicUploads::class)->discard($developer->logo);
 
@@ -293,8 +301,6 @@ class DeveloperController extends BaseController
             app(PublicUploads::class)->discard($developer->signature);
 
             app(PublicUploads::class)->discard($developer->service_agreement);
-
-            $developer->delete();
 
         } catch (\Exception $ex) {
             Log::error('Error during delete developer', ['message' => $ex->getMessage(), 'data' => $request->except(['password', 'password_confirmation'])]);

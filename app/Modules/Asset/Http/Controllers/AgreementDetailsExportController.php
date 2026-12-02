@@ -39,7 +39,7 @@ class AgreementDetailsExportController extends BaseController
         $assetName = $asset->project_name;
 
         $investors = $asset->investors;
-        $investorNames = [];
+        $investorNames = $investorEmails = $investorPids = [];
         foreach ($investors as $investor) {
             $investorNames[] = $investor->name . ' ' . $investor->surname;
             $investorEmails[] = $investor->email;

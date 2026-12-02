@@ -29,7 +29,7 @@ class CurrentValueController extends BaseController
         $currentValue = $this->findAccessible($id);
 
         $validatedData = $request->validate([
-            'value' => 'required',
+            'value' => ['required', 'numeric', 'gt:0'],
             'attachment' => is_string($request->attachment)
                 ? ['nullable', 'string']
                 : ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png,webp,doc,docx,xls,xlsx', 'max:20480'],
@@ -44,6 +44,8 @@ class CurrentValueController extends BaseController
         }
 
         $currentValue->update($validatedData);
+        $this->syncAssetValue($currentValue->asset_id);
+
         return response()->json(['message' => 'Current Value updated successfully', 'data' => $currentValue->toArray()], 200);
     }
 
@@ -56,8 +58,16 @@ class CurrentValueController extends BaseController
         }
 
         $currentValue->delete();
+        $this->syncAssetValue($currentValue->asset_id);
 
         return response()->json(['message' => 'Current Value deleted successfully'], 200);
+    }
+
+    private function syncAssetValue($assetId): void
+    {
+        Asset::whereKey($assetId)->update([
+            'current_value' => CurrentValue::where('asset_id', $assetId)->orderByDesc('id')->value('value'),
+        ]);
     }
 
     private function findAccessible($id): CurrentValue

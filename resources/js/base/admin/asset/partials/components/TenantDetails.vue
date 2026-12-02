@@ -79,7 +79,7 @@
         <div class="form-group dashed">
             <label class="col-md-1 control-label">Passport:</label>
             <div class="col-md-10 uppercase-medium">
-                <input type="file" @change="onPassportChange" accept="image/*">
+                <input type="file" @change="onPassportChange" :accept="imageAccept">
                 <div v-if="tenant.passport">
                     <ImageModal v-if="tenant.passport.preview"
                                 :image-path="tenant.passport.preview"
@@ -138,7 +138,7 @@
         <div class="form-group dashed">
             <label class="col-md-1 control-label">Rent Agreement:</label>
             <div class="col-md-10 uppercase-medium">
-                <input type="file" @change="onRentAgreementChange">
+                <input type="file" @change="onRentAgreementChange" :accept="documentAccept">
                 <div v-if="tenant.rent_agreement">
                     <p v-if="tenant.rent_agreement">File: <a :href="tenant.rent_agreement" target="_blank">View Attachment</a></p>
                     <el-button icon="el-icon-delete-solid" size="small" type="danger"
@@ -155,12 +155,15 @@
 
 <script>
 import ImageModal from "../../../../components/admin/ImageModal.vue";
+import {IMAGE_ACCEPT, DOCUMENT_ACCEPT} from "../../../../mixins/fileAccept";
 export default {
     components: {ImageModal},
     props: ['tenant', 'loading', 'countries', 'prefixes'],
     data() {
         return {
-            agreementTerms: this.getAgreementTerms()
+            agreementTerms: this.getAgreementTerms(),
+            imageAccept: IMAGE_ACCEPT,
+            documentAccept: DOCUMENT_ACCEPT
         }
     },
     watch: {

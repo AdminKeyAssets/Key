@@ -31,9 +31,6 @@
         "@ckeditor/ckeditor5-vue": "^1.0.1",
         "element-ui": "^2.13.2",
         "swiper": "^12.1.2",
-        "vue2-editor": "^2.10.2",
-        "vue2-google-maps": "^0.10.7",
-        "vuedraggable": "^2.24.3",
-        "vuex": "^3.5.1"
+        "vue2-google-maps": "^0.10.7"
     }
 }

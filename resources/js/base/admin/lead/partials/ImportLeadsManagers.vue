@@ -28,18 +28,21 @@
             <span slot="footer" class="dialog-footer import-dialog-footer">
                 <el-button @click="cancelImport">Cancel</el-button>
                 <el-button type="warning" @click="exportSampleFile">Export Sample File</el-button>
-                <el-button type="primary" @click="uploadLeads">Import</el-button>
+                <el-button type="primary" :loading="isImporting" @click="uploadLeads">Import</el-button>
             </span>
         </el-dialog>
     </div>
 </template>
 
 <script>
+import { responseParse } from '../../../mixins/responseParse';
+
 export default {
     data() {
         return {
             file: null,
             dialogVisible: false,
+            isImporting: false,
         };
     },
     methods: {
@@ -63,6 +66,7 @@ export default {
         },
         // Upload leads when the Import button in the modal is clicked.
         async uploadLeads() {
+            if (this.isImporting) return;
             if (!this.file) {
                 this.$message.error('Please select a file first.');
                 return;
@@ -70,6 +74,7 @@ export default {
             const formData = new FormData();
             formData.append('file', this.file);
 
+            this.isImporting = true;
             try {
                 // Post the file to the import endpoint.
                 await axios.post('/lead/import-manager', formData, {
@@ -86,8 +91,8 @@ export default {
                     window.location.reload();
                 }, 1000);
             } catch (error) {
-                console.error('Error importing leads:', error);
-                this.$message.error('Failed to import leads.');
+                this.isImporting = false;
+                responseParse(error.response);
             }
         },
         // Closes the modal and resets file selection.
@@ -116,7 +121,7 @@ export default {
                 document.body.appendChild(link);
                 link.click();
             } catch (error) {
-                console.error('Error exporting leads:', error);
+                responseParse(error.response);
             }
         },
     },

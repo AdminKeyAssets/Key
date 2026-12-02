@@ -59,7 +59,8 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth:admin']], function () 
             ->name('filters');
 
         Route::post('notify', $investorController . '@notify')
-            ->name('notify');
+            ->name('notify')
+            ->middleware(['permission:' . getPermissionKey($moduleName, 'view', true)]);
 
         Route::post('update-manager', $investorController . '@updateManager')->name('update.manager')->middleware(['permission:' . getPermissionKey($moduleName, 'update', true)]);
 

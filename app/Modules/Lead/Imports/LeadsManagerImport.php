@@ -9,21 +9,11 @@ use Maatwebsite\Excel\Concerns\WithHeadingRow;
 
 class LeadsManagerImport implements ToModel, WithHeadingRow
 {
-    /**
-     * The default admin_id to assign if not provided in the Excel file.
-     *
-     * @var mixed
-     */
-    protected $adminId;
+    protected Admin $user;
 
-    /**
-     * Constructor receives the current authenticated admin's ID.
-     *
-     * @param mixed $adminId
-     */
-    public function __construct($adminId)
+    public function __construct(Admin $user)
     {
-        $this->adminId = $adminId;
+        $this->user = $user;
     }
 
     /**
@@ -58,7 +48,8 @@ class LeadsManagerImport implements ToModel, WithHeadingRow
             ->where('surname', $row['manager_surname'])
             ->first();
 
-        Lead::where('name', $row['name'])
+        Lead::ownedBy($this->user)
+            ->where('name', $row['name'])
             ->where('surname', $row['surname'])
             ->update(['admin_id' => $manager ? $manager->id : null]);
 

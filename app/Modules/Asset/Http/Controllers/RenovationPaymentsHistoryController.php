@@ -170,48 +170,32 @@ class RenovationPaymentsHistoryController extends BaseController
     private function savePayment(PaymentRequest $request, $assetId)
     {
 
-        $totalScheduledPayments = RenovationPayment::where('asset_id', $assetId)->sum('amount');
+        $totalScheduledPayments = round(RenovationPayment::where('asset_id', $assetId)->sum('amount'), 2);
         $message = 'Payment Added successfully';
         // Calculate the current sum of payment histories and check for overpayment.
+        $existingPayments = RenovationPaymentsHistory::where('asset_id', $assetId)->sum('amount');
         if (isset($request->id)) {
             // If updating an existing payment, subtract its current amount.
-            $paymentHistory = RenovationPaymentsHistory::where('id', $request->id)->where('asset_id', $assetId)->firstOrFail();
-            $existingPayments = RenovationPaymentsHistory::where('asset_id', $assetId)->sum('amount') - $paymentHistory->amount;
-            if (($existingPayments + $request->amount) == $totalScheduledPayments) {
-                $asset = Asset::where('id', $assetId)->first();
-                $asset->update([
-                    'renovation_status' => 'Completed',
-                ]);
-                $this->baseData['redirect_to'] = route('asset.index');
+            $existingPayments -= RenovationPaymentsHistory::where('id', $request->id)->where('asset_id', $assetId)->firstOrFail()->amount;
+        }
+        $sumPayments = round($existingPayments + $request->amount, 2);
 
-                $message = 'Renovation completed.';
-            }
-            if (($existingPayments + $request->amount) > $totalScheduledPayments) {
-                return response()->json([
-                    'errors' => [
-                        'amount' => ['Payment Exceeds the Sum of the Renovation Schedule. Please correct the amount, or alter the schedule']
-                    ]
-                ], 422);
-            }
-        } else {
-            // New payment case.
-            $existingPayments = RenovationPaymentsHistory::where('asset_id', $assetId)->sum('amount');
-            if (($existingPayments + $request->amount) == $totalScheduledPayments) {
-                $asset = Asset::where('id', $assetId)->first();
-                $asset->update([
-                    'renovation_status' => 'Completed',
-                ]);
-                $this->baseData['redirect_to'] = route('asset.index');
-                $message = 'Renovation completed.';
-            }
+        if ($sumPayments > $totalScheduledPayments) {
+            return response()->json([
+                'errors' => [
+                    'amount' => ['Payment Exceeds the Sum of the Renovation Schedule. Please correct the amount, or alter the schedule']
+                ]
+            ], 422);
+        }
 
-            if (($existingPayments + $request->amount) > $totalScheduledPayments) {
-                return response()->json([
-                    'errors' => [
-                        'amount' => ['Payment Exceeds the Sum of the Renovation Schedule. Please correct the amount, or alter the schedule']
-                    ]
-                ], 422);
-            }
+        if ($sumPayments == $totalScheduledPayments) {
+            Asset::where('id', $assetId)->first()->update([
+                'renovation_status' => 'Completed',
+            ]);
+            $this->baseData['redirect_to'] = route('asset.index');
+            $message = 'Renovation completed.';
+        } elseif (isset($request->id)) {
+            Asset::whereKey($assetId)->where('renovation_status', 'Completed')->update(['renovation_status' => 'In Progress']);
         }
 
         $path = null;
@@ -394,16 +378,22 @@ class RenovationPaymentsHistoryController extends BaseController
 
             $this->paymentsHelper->recalculatePaymentsAfterDeletion($asset, $amount);
 
-            if ($asset->renovationPaymentsHistories()->count() == 0) {
-                $asset->agreement_status = 'Installments';
-                $asset->save();
-            }
+            $this->reopenRenovation($asset->id);
         } catch (\Exception $ex) {
             throw new Exception($ex->getMessage(), 0, $ex);
         }
         return ServiceResponse::jsonNotification('Deleted successfully', 200, $this->baseData);
     }
 
+    private function reopenRenovation($assetId)
+    {
+        $paid = round(RenovationPaymentsHistory::where('asset_id', $assetId)->sum('amount'), 2);
+        $scheduled = round(RenovationPayment::where('asset_id', $assetId)->sum('amount'), 2);
+
+        if ($paid < $scheduled) {
+            Asset::whereKey($assetId)->where('renovation_status', 'Completed')->update(['renovation_status' => 'In Progress']);
+        }
+    }
 
     public function export(Request $request, $assetId)
     {

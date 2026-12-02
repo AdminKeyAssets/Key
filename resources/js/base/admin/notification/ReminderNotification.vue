@@ -58,7 +58,7 @@
             </el-form>
             <div slot="footer" class="dialog-footer">
                 <el-button @click="modalVisible = false">Cancel</el-button>
-                <el-button type="primary" @click="saveReminder">Save</el-button>
+                <el-button type="primary" :loading="isSaving" @click="saveReminder">Save</el-button>
             </div>
         </el-dialog>
 
@@ -66,6 +66,8 @@
 </template>
 
 <script>
+import { responseParse } from '../../mixins/responseParse';
+
 export default {
     data() {
         return {
@@ -77,6 +79,7 @@ export default {
             },
             showUpcomingReminders: false,
             UpcomingRemindersCount: 0,
+            isSaving: false,
         };
     },
     mounted() {
@@ -86,22 +89,29 @@ export default {
         async fetchReminders() {
             const response = await axios.get('/admin/users/reminders');
             this.reminders = response.data;
-
-            this.reminders.forEach((reminder, index) => {
-                if (!reminder.done) {
-                    this.UpcomingRemindersCount++;
-                }
-            });
+            this.UpcomingRemindersCount = this.reminders.filter(reminder => !reminder.done).length;
         },
         async saveReminder() {
-            await axios.post('/admin/users/reminders', this.newReminder);
-            this.modalVisible = false;
-            this.newReminder = {reminder_date: '', comment: ''};
-            this.fetchReminders(); // Refresh the reminders list
+            if (this.isSaving) return;
+            this.isSaving = true;
+            try {
+                await axios.post('/admin/users/reminders', this.newReminder);
+                this.modalVisible = false;
+                this.newReminder = {reminder_date: '', comment: ''};
+                this.fetchReminders(); // Refresh the reminders list
+            } catch (error) {
+                responseParse(error.response);
+            } finally {
+                this.isSaving = false;
+            }
         },
         async markAsDone(reminderId) {
-            await axios.patch(`/admin/users/reminders/${reminderId}/done`);
-            this.fetchReminders(); // Refresh the reminders list
+            try {
+                await axios.patch(`/admin/users/reminders/${reminderId}/done`);
+                this.fetchReminders(); // Refresh the reminders list
+            } catch (error) {
+                responseParse(error.response);
+            }
         },
         formatDate(isoString) {
             const date = new Date(isoString);

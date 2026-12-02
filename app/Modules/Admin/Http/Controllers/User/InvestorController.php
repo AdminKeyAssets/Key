@@ -18,6 +18,7 @@ use App\Modules\Asset\Models\Asset;
 use App\Utilities\ServiceResponse;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\View\Factory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use Maatwebsite\Excel\Facades\Excel;
@@ -70,10 +71,7 @@ class InvestorController extends BaseController
      */
     public function index(Request $request)
     {
-        $query = Investor::query();
-        if (auth()->user()->getRolesNameAttribute() != 'administrator') {
-            $query->visibleTo(auth()->user()->getAuthIdentifier());
-        }
+        $query = $this->visibleInvestors();
 
         // Handle the archive filter
         $statusFilter = $request->status ?? 'active';
@@ -206,6 +204,10 @@ class InvestorController extends BaseController
      */
     public function getCreateData(Request $request)
     {
+        if ($request->get('id')) {
+            $this->baseData['item'] = $this->visibleInvestors()->findOrFail($request->get('id'));
+        }
+
         try {
             $this->baseData['routes'] = [
                 'create_form_data' => route('admin.investor.create_form_data'),
@@ -214,10 +216,6 @@ class InvestorController extends BaseController
                 'delete' => route('admin.investor.delete')
             ];
 
-            if ($request->get('id')) {
-                $investor = Investor::findOrFail($request->get('id'));
-                $this->baseData['item'] = $investor;
-            }
             $this->baseData['countries'] = Country::get('country');
             $this->baseData['prefixes'] = Country::groupBy('prefix')->get('prefix');
 
@@ -238,15 +236,15 @@ class InvestorController extends BaseController
      */
     public function save(SaveInvestorRequest $request)
     {
+        $investor = isset($request->id) ? $this->visibleInvestors()->findOrFail($request->id) : null;
+
         try {
             $passport = null;
             $profilePicture = null;
             $serviceAgreement = null;
 
-            if (isset($request->id)) {
-                $investor = Investor::where('id', $request->id)->first();
-
-                $oldAdminId = $investor ? $investor->admin_id : null;
+            if ($investor) {
+                $oldAdminId = $investor->admin_id;
 
                 if ($request->hasFile('profile_picture')) {
                     app(PublicUploads::class)->discard($investor->profile_picture);
@@ -301,7 +299,11 @@ class InvestorController extends BaseController
                 }
             }
 
-            $newAdminId = $request->admin_id ?? Auth::user()->getAuthIdentifier();
+            $newAdminId = match (true) {
+                Auth::user()->hasRole('administrator') => $request->admin_id ?? Auth::id(),
+                $investor !== null => $investor->admin_id,
+                default => Auth::id(),
+            };
 
             $data = [
                 'name' => $request->name,
@@ -330,7 +332,7 @@ class InvestorController extends BaseController
                 $data
             );
 
-            if (isset($investor) && $oldAdminId && $oldAdminId != $newAdminId) {
+            if ($investor && $oldAdminId && $oldAdminId != $newAdminId) {
 //                dd($oldAdminId);
                 Asset::whereHas('investors', function ($query) use ($investor) {
                     $query->where('id', $investor->id);
@@ -351,11 +353,9 @@ class InvestorController extends BaseController
      */
     public function delete(Request $request)
     {
+        $investor = $this->visibleInvestors()->findOrFail($request->get('id'));
+
         try {
-            if (auth()->user()->id == $request->get('id')) {
-                throw new \Exception('You are not allowed to delete this user!');
-            }
-            $investor = Investor::where('id', $request->id)->first();
             $investorAssets = Asset::whereHas('investors', function ($query) use ($investor) {
                 $query->where('id', $investor->id);
             })->get();
@@ -389,7 +389,7 @@ class InvestorController extends BaseController
             ->get();
 
 
-        if (auth()->user()->getRolesNameAttribute() == 'administrator') {
+        if (auth()->user()->hasRole('administrator')) {
             $this->baseData['countries'] = Investor::distinct()->orderBy('citizenship')->pluck('citizenship');
             $this->baseData['investors'] = Investor::orderBy('full_name')
                 ->get();
@@ -406,7 +406,7 @@ class InvestorController extends BaseController
 
     public function notify(NotifyInvestorRequest $request)
     {
-        $investor = Investor::where('id', $request->investor_id)->first();
+        $investor = $this->visibleInvestors()->findOrFail($request->investor_id);
 
         Mail::to($investor->email)->send(new SendInvestorEmail($request->body));
 
@@ -415,9 +415,12 @@ class InvestorController extends BaseController
 
     public function updateManager(UpdateManagerRequest $request)
     {
-        Investor::where('id', $request->investor_id)->update(['admin_id' => $request->manager_id]);
-        Asset::whereHas('investors', function ($query) use ($request) {
-            $query->where('id', $request->investor_id);
+        abort_unless(auth()->user()->hasRole('administrator'), 403);
+
+        $investor = Investor::findOrFail($request->investor_id);
+        $investor->update(['admin_id' => $request->manager_id]);
+        Asset::whereHas('investors', function ($query) use ($investor) {
+            $query->where('id', $investor->id);
         })->update(['admin_id' => $request->manager_id]);
 
 //        Asset::where('investor_id', $request->investor_id)->update(['admin_id' => $request->manager_id]);
@@ -435,9 +438,9 @@ class InvestorController extends BaseController
      */
     public function archive($id)
     {
-        try {
-            $investor = Investor::findOrFail($id);
+        $investor = $this->visibleInvestors()->findOrFail($id);
 
+        try {
             // Archive the investor
             $investor->is_archived = true;
             $investor->save();
@@ -472,9 +475,9 @@ class InvestorController extends BaseController
      */
     public function unarchive($id)
     {
-        try {
-            $investor = Investor::findOrFail($id);
+        $investor = $this->visibleInvestors()->findOrFail($id);
 
+        try {
             // Unarchive the investor
             $investor->is_archived = false;
             $investor->save();
@@ -499,5 +502,12 @@ class InvestorController extends BaseController
                 'message' => $ex->getMessage(),
             ], 500);
         }
+    }
+
+    private function visibleInvestors(): Builder
+    {
+        $user = auth()->user();
+
+        return $user->hasRole('administrator') ? Investor::query() : Investor::visibleTo($user->id);
     }
 }

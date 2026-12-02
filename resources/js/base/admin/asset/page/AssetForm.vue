@@ -25,6 +25,22 @@
 
 import {responseParse} from '../../../mixins/responseParse'
 import {getData} from '../../../mixins/getData'
+import {appendValue, fileOrUrl} from '../../../mixins/formData'
+
+// The fields AssetController::saveAsset reads; anything else on the loaded record stays client-side
+const SCALAR_FIELDS = [
+    'id', 'address', 'agreement_date', 'agreement_status', 'area', 'asset_status', 'block', 'cadastral_number', 'city',
+    'condition', 'currency', 'current_value', 'current_value_currency', 'delivery_condition_description', 'delivery_date',
+    'developer_access', 'first_payment_date', 'flat_number', 'floor', 'investor_id', 'location', 'manager_id',
+    'ownership_status', 'period', 'price', 'project_description', 'project_link', 'project_name',
+    'renovation_agreement_date', 'renovation_agreement_name', 'renovation_first_payment_date', 'renovation_period',
+    'renovation_status', 'renovation_total_price', 'total_floors', 'total_price', 'type',
+];
+const FILE_FIELDS = ['icon', 'floor_plan', 'flat_plan', 'ownership_certificate', 'renovation_agreement', 'current_value_attachment'];
+const JSON_FIELDS = ['payments', 'rentals', 'renovation_payments'];
+const LIST_FIELDS = ['investor_ids'];
+const TENANT_FILE_FIELDS = ['passport', 'rent_agreement'];
+const TENANT_SKIPPED_FIELDS = ['created_at', 'updated_at', 'deleted_at', 'asset_id', 'status'];
 import AssetMain from "../partials/AssetMain.vue";
 
 export default {
@@ -101,113 +117,71 @@ export default {
         },
 
         async save() {
-            this.loading = true;
-
-            let formData = new FormData();
-            for (let key in this.form) {
-                if (key === 'attachments') {
-                    // Append each attachment to the formData
-                    // this.form.attachments.forEach(fileObj => {
-                    //     formData.append('attachments[]', fileObj.file);
-                    // });
-
-                    this.form.attachments.forEach((image, index) => {
-                        if (image) {
-                            if (image.file) {
-                                formData.append(`attachments[${index}]`, image.file);
-                            } else {
-                                formData.append(`attachments[${index}]`, image.image);
-                            }
-                        }
-                    });
-                } else if (key === 'attachmentsToRemove') {
-                    formData.append(key, JSON.stringify(this.form.attachmentsToRemove));
-                } else if (key === 'icon' && this.form[key]) {
-                    formData.append(key, this.form[key]);
-                } else if (key === 'floor_plan' && this.form[key]) {
-                    formData.append(key, this.form[key]);
-                } else if (key === 'ownership_certificate' && this.form[key]) {
-                    formData.append(key, this.form[key]);
-                } else if (key === 'renovation_agreement' && this.form[key]) {
-                    formData.append(key, this.form[key]);
-                } else if (key === 'extraDetails') {
-                    this.form.extraDetails.forEach((detail, index) => {
-                        formData.append(`extraDetails[${index}][key]`, detail.key);
-                        formData.append(`extraDetails[${index}][provider]`, detail.provider);
-                        formData.append(`extraDetails[${index}][value]`, detail.value);
-                        if (detail.attachment) {
-                            if (detail.attachment.file) {
-                                formData.append(`extraDetails[${index}][attachment]`, detail.attachment.file);
-                            } else {
-                                formData.append(`extraDetails[${index}][attachment]`, detail.attachment);
-                            }
-                        }
-                    });
-                } else if (key === 'agreements') {
-                    this.form.agreements.forEach((agreement, index) => {
-                        formData.append(`agreements[${index}][name]`, agreement.name);
-                        if (agreement.attachment) {
-                            if (agreement.attachment.file) {
-                                formData.append(`agreements[${index}][attachment]`, agreement.attachment.file);
-                            } else {
-                                formData.append(`agreements[${index}][attachment]`, agreement.attachment);
-                            }
-                        }
-                    });
-                } else if (key === 'gallery') {
-                    this.form.gallery.forEach((image, index) => {
-                        if (image) {
-                            if (image.file) {
-                                formData.append(`gallery[${index}]`, image.file);
-                            } else {
-                                formData.append(`gallery[${index}]`, image.image);
-                            }
-                        }
-                    });
-                }                else if (key === 'payments') {
-                    formData.append(key, JSON.stringify(this.form[key]));
-                } else if (key === 'rentals') {
-                    formData.append(key, JSON.stringify(this.form[key]));
-                } else if (key === 'renovation_payments') {
-                    formData.append(key, JSON.stringify(this.form[key]));
-                } else if (key === 'manager_ids') {
-                    formData.append(key, this.form[key]);
-                }else if (key === 'tenant') {
-                    for (let tenantKey in this.form.tenant) {
-                        if (tenantKey === 'passport' && this.form.tenant[tenantKey] && this.form.tenant[tenantKey].file) {
-                            formData.append('tenant[passport]', this.form.tenant[tenantKey].file);
-                        } else if (tenantKey === 'rent_agreement' && this.form.tenant[tenantKey] && this.form.tenant[tenantKey].file) {
-                            formData.append('tenant[rent_agreement]', this.form.tenant[tenantKey].file);
-                        } else {
-                            formData.append(`tenant[${tenantKey}]`, this.form.tenant[tenantKey]);
-                        }
-                    }
-                    // formData.append(key, JSON.stringify(this.form[key]));
-                }
-                    // else if (key === 'location') {
-                    //     formData.append('location[lat]', this.form[key]['lat']);
-                    //     formData.append('location[lng]', this.form[key]['lng']);
-                // }
-                else {
-                    formData.append(key, this.form[key]);
-                }
+            if (!this.routes.save) {
+                return responseParse({ status: 0, data: { message: 'The form did not load. Refresh the page and try again.' } });
             }
 
-            await axios.post(this.routes.save, formData, {
-                headers: {
-                    'Content-Type': 'multipart/form-data'
-                }
-            }).then(response => {
-                this.loading = false;
+            this.loading = true;
+
+            try {
+                const response = await axios.post(this.routes.save, this.buildFormData());
                 responseParse(response);
                 setTimeout(() => {
                     window.location.href = '/assets/list';
                 }, 1000);
-            })
-                .catch(error => {
-                    this.loading = false;
-                    responseParse(error.response);
+            } catch (error) {
+                this.loading = false;
+                responseParse(error.response);
+            }
+        },
+
+        buildFormData() {
+            const form = this.form;
+            const formData = new FormData();
+
+            SCALAR_FIELDS.forEach(key => appendValue(formData, key, form[key]));
+            FILE_FIELDS.forEach(key => appendValue(formData, key, fileOrUrl(form[key])));
+            JSON_FIELDS.forEach(key => formData.append(key, JSON.stringify(form[key] || [])));
+            LIST_FIELDS.forEach(key => appendValue(formData, key, (form[key] || []).join(',')));
+
+            ['attachments', 'gallery'].forEach(key => {
+                (form[key] || []).forEach((entry, index) => {
+                    if (entry) {
+                        formData.append(`${key}[${index}]`, fileOrUrl(entry));
+                    }
                 });
+            });
+
+            (form.extraDetails || []).forEach((detail, index) => {
+                ['key', 'provider', 'value'].forEach(field => appendValue(formData, `extraDetails[${index}][${field}]`, detail[field]));
+                if (detail.attachment) {
+                    formData.append(`extraDetails[${index}][attachment]`, fileOrUrl(detail.attachment));
+                }
+            });
+
+            (form.agreements || []).forEach((agreement, index) => {
+                appendValue(formData, `agreements[${index}][name]`, agreement.name);
+                if (agreement.attachment) {
+                    formData.append(`agreements[${index}][attachment]`, fileOrUrl(agreement.attachment));
+                }
+            });
+
+            // Empty tenant fields are still sent: the server reads them by key
+            if (form.tenant) {
+                Object.keys(form.tenant)
+                    .filter(key => !TENANT_SKIPPED_FIELDS.includes(key))
+                    .forEach(key => {
+                        const value = TENANT_FILE_FIELDS.includes(key) ? fileOrUrl(form.tenant[key]) : form.tenant[key];
+                        // Stored files are kept server-side unless replaced; loaded relations are not form fields
+                        const isUnchangedFile = TENANT_FILE_FIELDS.includes(key) && !(value instanceof Blob);
+                        const isRelation = value !== null && typeof value === 'object' && !(value instanceof Blob);
+                        if (!isUnchangedFile && !isRelation) {
+                            appendValue(formData, `tenant[${key}]`, value);
+                        }
+                    });
+            }
+
+            return formData;
         },
 
         /**

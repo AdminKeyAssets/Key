@@ -62,7 +62,7 @@
                                 File: <a :href="form.attachment" target="_blank">View Attachment</a>
                                 <el-button type="danger" icon="el-icon-delete" size="small" @click="removeFile"></el-button>
                             </p>
-                            <input v-else type="file" class="form-control" @change="onFileChange">
+                            <input v-else type="file" class="form-control" :accept="documentAccept" @change="onFileChange">
                         </div>
                     </div>
 
@@ -77,6 +77,7 @@
 import { responseParse } from '../../../mixins/responseParse'
 import { getData } from '../../../mixins/getData'
 import ClassicEditor from '@ckeditor/ckeditor5-build-classic';
+import { DOCUMENT_ACCEPT } from '../../../mixins/fileAccept';
 
 export default {
     props: [
@@ -94,6 +95,7 @@ export default {
         const formattedDate = `${year}/${month}/${day}`;
 
         return {
+            documentAccept: DOCUMENT_ACCEPT,
             form: {
                 currency: 'USD',
                 date: formattedDate,          // Set default date to today's date.

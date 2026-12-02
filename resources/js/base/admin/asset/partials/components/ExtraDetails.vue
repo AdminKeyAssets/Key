@@ -17,6 +17,7 @@
                             multiple
                             @change="handleFiles"
                             ref="fileInput"
+                            :accept="imageAccept"
                             style="display: none;"
                         />
                     </div>
@@ -57,6 +58,8 @@
 </template>
 
 <script>
+import { IMAGE_ACCEPT } from '../../../../mixins/fileAccept';
+
 export default {
     props: {
         form: {
@@ -78,6 +81,7 @@ export default {
     },
     data() {
         return {
+            imageAccept: IMAGE_ACCEPT,
             files: [],
             draggedIndex: null
         };

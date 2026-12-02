@@ -9,6 +9,7 @@ use App\Modules\Admin\Helper\UserHelper;
 use App\Modules\Admin\Http\Controllers\BaseController;
 use App\Modules\Admin\Http\Requests\User\SaveUserRequest;
 use App\Modules\Admin\Models\Country;
+use App\Modules\Admin\Models\News;
 use App\Modules\Admin\Models\User\Admin;
 use App\Modules\Admin\Repositories\Contracts\IAdminRepository;
 use App\Modules\Admin\Repositories\Contracts\IPermissionRepository;
@@ -18,6 +19,7 @@ use Illuminate\Http\Request;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Maatwebsite\Excel\Facades\Excel;
 
@@ -157,19 +159,29 @@ class UserController extends BaseController
      */
     public function delete(Request $request)
     {
+        $admin = Admin::findOrFail($request->get('id'));
+
+        if ($admin->is(auth()->user()) || ($admin->hasRole('administrator') && ! auth()->user()->hasRole('administrator'))) {
+            return ServiceResponse::jsonNotification('You are not allowed to delete this user!', 403, []);
+        }
+
+        // assets.admin_id and investors.admin_id cascade on delete, so deleting their creator would wipe them
+        if ($admin->managedAssets()->exists() || \App\Modules\Asset\Models\Asset::where('admin_id', $admin->id)->exists()) {
+            return ServiceResponse::jsonNotification('This user created or manages assets. Reassign their assets before deleting them.', 422, []);
+        }
+
+        if ($admin->investors()->exists()) {
+            return ServiceResponse::jsonNotification('This user has investors attached. Reassign their investors before deleting them.', 422, []);
+        }
+
         try {
-            if (auth()->user()->id == $request->get('id')) {
-                throw new \Exception('You are not allowed to delete this user!');
-            }
 
-            $admin = Admin::find($request->get('id'));
-
-            if (count($admin->investors)) {
-                throw new \Exception('You are not allowed to delete user, while having investors attached on it!!');
-            }
-
-            $admin = $this->adminRepository->find($request->get('id'));
-            $admin->delete();
+            // News keeps its history and stays visible to investors; it only loses the deleted author/assignee
+            DB::transaction(function () use ($admin) {
+                News::withTrashed()->where('admin_id', $admin->id)->update(['admin_id' => null]);
+                News::withTrashed()->where('manager_id', $admin->id)->update(['manager_id' => null]);
+                $admin->delete();
+            });
 
         } catch (\Exception $ex) {
             Log::error('Error during delete user', ['message' => $ex->getMessage(), 'data' => $request->except(['password', 'password_confirmation'])]);
@@ -189,7 +201,8 @@ class UserController extends BaseController
         $this->baseData['roles'] = Role::get('name');
         $this->baseData['users'] = Admin::orderBy('name')
             ->orderBy('surname')
-            ->get();
+            ->get(['id', 'name', 'surname', 'full_name'])
+            ->map->only(['id', 'name', 'surname', 'full_name']);
 
         return ServiceResponse::jsonNotification(__('Filter role successfully'), 200, $this->baseData);
     }

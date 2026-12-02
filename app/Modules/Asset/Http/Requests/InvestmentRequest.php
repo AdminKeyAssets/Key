@@ -24,10 +24,10 @@ class InvestmentRequest extends FormRequest
     public function rules()
     {
         return [
-            'date' => 'required',
+            'date' => ['required', 'date_format:Y/m/d'],
             'currency' => 'required',
             'status' => 'required',
-            'amount' => ['required', 'numeric'],
+            'amount' => ['required', 'numeric', 'gt:0'],
         ];
     }
 
@@ -40,6 +40,7 @@ class InvestmentRequest extends FormRequest
             'date.required' => 'Payment Date can not be empty.',
             'amount.required' => 'Amount can not be empty.',
             'amount.numeric' => 'Amount should be numeric.',
+            'amount.gt' => 'Amount should be greater than zero.',
             'currency.required' => 'Currency can not be empty.',
         ];
     }

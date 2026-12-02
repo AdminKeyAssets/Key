@@ -216,12 +216,12 @@ class CommentController extends BaseController
         $comments = Comment::where('asset_id', $assetId);
         $route = route('asset.view', [$assetId]);
         if (Auth::guard('investor')->check()) {
-            $comments = $comments->where('investor_id', '!=', $user->getAuthIdentifier())
-                ->orWhereNull('investor_id');
+            $comments = $comments->where(fn ($q) => $q->where('investor_id', '!=', $user->getAuthIdentifier())
+                ->orWhereNull('investor_id'));
             $route = route('asset.details', [$assetId]);
         } elseif (Auth::guard('admin')->check()) {
-            $comments = $comments->where('admin_id', '!=', $user->getAuthIdentifier())
-                ->orWhereNull('admin_id');
+            $comments = $comments->where(fn ($q) => $q->where('admin_id', '!=', $user->getAuthIdentifier())
+                ->orWhereNull('admin_id'));
         }
 
         $comments->update([
@@ -237,29 +237,7 @@ class CommentController extends BaseController
      */
     public function unread(Request $request)
     {
-        $user = auth('investor')->user();
-
-        if (!$user) {
-            $user = auth('admin')->user();
-        }
-
-        $managers = ['Asset Manager', 'AssetManager', 'Sales Manager', 'SalesManager'];
-        $assets = null;
-
-        if (Auth::guard('investor')->check()) {
-            $assets = Asset::where('investor_id', $user->getAuthIdentifier())->get();
-        } elseif (Auth::guard('admin')->check()) {
-            if (in_array($user->getRolesNameAttribute(), $managers)) {
-                $assets = Asset::visibleTo($user->getAuthIdentifier())->get();
-            } else if ($user->getRolesNameAttribute() === 'administrator') {
-                $assets = Asset::all();
-            }
-        }
-
-        $assetIds = [];
-        foreach ($assets as $asset) {
-            $assetIds[] = $asset->id;
-        }
+        $user = auth()->user();
 
         $comments = Comment::query()->where('read', '=', 0)
             ->with(['admin' => function ($query) {
@@ -268,7 +246,7 @@ class CommentController extends BaseController
             ->with(['investor' => function ($query) {
                 $query->select('id', 'name', 'surname');
             }])
-            ->whereIn('asset_id', $assetIds);
+            ->whereHas('asset', fn ($q) => $q->accessibleBy($user));
 
 
         if (Auth::guard('admin')->check()) {
@@ -284,7 +262,7 @@ class CommentController extends BaseController
 
         }
 
-        $comments->orderBy('id', 'desc')->get();
+        $comments = $comments->orderBy('id', 'desc')->get();
         return ServiceResponse::jsonNotification('', 200, $comments);
     }
 }

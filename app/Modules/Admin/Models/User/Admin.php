@@ -16,6 +16,8 @@ class Admin extends Authenticatable implements \OwenIt\Auditing\Contracts\Audita
 
     use Notifiable, HasRoles,Auditable;
 
+    protected $auditExclude = ['password', 'remember_token'];
+
     /**
      * The attributes that are mass assignable.
      *

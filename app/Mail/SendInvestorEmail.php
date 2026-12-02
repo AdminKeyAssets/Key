@@ -2,6 +2,7 @@
 
 namespace App\Mail;
 
+use App\Utilities\SafeHtml;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
@@ -20,7 +21,8 @@ class SendInvestorEmail extends Mailable
      */
     public function __construct($body)
     {
-        $this->body = $body;
+        // The body comes from a rich-text editor and is printed unescaped by the template
+        $this->body = SafeHtml::purify((string) $body);
     }
 
     /**

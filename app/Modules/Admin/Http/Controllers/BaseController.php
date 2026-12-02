@@ -3,7 +3,6 @@
 namespace App\Modules\Admin\Http\Controllers;
 
 use App\Repositories\IBaseRepository;
-use App\Traits\ExportTrait;
 use Illuminate\Http\Request;
 
 use App\Http\Controllers\Controller;
@@ -11,7 +10,6 @@ use App\Http\Controllers\Controller;
 class BaseController extends Controller
 {
 
-    use ExportTrait;
 
     /**
      * @var string

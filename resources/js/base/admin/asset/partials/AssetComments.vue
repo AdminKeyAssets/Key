@@ -79,6 +79,7 @@
                         type="file"
                         id="comment-file-input"
                         @change="onFileChange"
+                        :accept="documentAccept"
                         class="comment-file-input"
                     />
                     <span class="file-name">
@@ -88,6 +89,7 @@
                 <el-button
                     type="primary"
                     @click="submitComment"
+                    :loading="isSubmitting"
                     class="comment-submit-button"
                 >
                     Submit
@@ -102,6 +104,7 @@ import { responseParse } from '../../../mixins/responseParse';
 import { getData } from '../../../mixins/getData';
 import ClassicEditor from '@ckeditor/ckeditor5-build-classic';
 import axios from 'axios';
+import { DOCUMENT_ACCEPT } from '../../../mixins/fileAccept';
 
 export default {
     name: "CommentsComponent",
@@ -134,6 +137,9 @@ export default {
             attachment: null,
             attachmentName: null,
             showAllComments: false,
+            isSubmitting: false,
+            isDeleting: false,
+            documentAccept: DOCUMENT_ACCEPT,
         };
     },
     mounted() {
@@ -229,6 +235,8 @@ export default {
                 cancelButtonText: 'No',
                 type: 'warning'
             }).then(async () => {
+                if (this.isDeleting) return;
+                this.isDeleting = true;
                 try {
                     const response = await axios.post(
                         `/assets/${this.id}/comments/delete/${commentId}`
@@ -237,11 +245,14 @@ export default {
                     this.comments = response.data.data;
                     this.processComments();
                 } catch (error) {
-                    console.error("Error deleting comment:", error);
+                    responseParse(error.response);
+                } finally {
+                    this.isDeleting = false;
                 }
-            });
+            }).catch(() => {});
         },
         async submitComment() {
+            if (this.isSubmitting) return;
             const formData = new FormData();
             formData.append('comment', this.newComment);
             if (this.attachment) {
@@ -254,6 +265,7 @@ export default {
                 url = `/assets/${this.id}/developer/comments`;
             }
 
+            this.isSubmitting = true;
             try {
                 const response = await axios.post(url, formData);
                 responseParse(response);
@@ -263,7 +275,9 @@ export default {
                 this.attachment = null;
                 this.attachmentName = null;
             } catch (error) {
-                console.error("Error submitting comment:", error);
+                responseParse(error.response);
+            } finally {
+                this.isSubmitting = false;
             }
         },
         formatDate(isoString) {

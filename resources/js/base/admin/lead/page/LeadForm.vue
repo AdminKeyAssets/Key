@@ -124,7 +124,6 @@ export default {
                         // window.location.reload();
                     }, 1000);
 
-                    this.loading = false;
                 })
                 .catch(error => {
                     this.loading = false;

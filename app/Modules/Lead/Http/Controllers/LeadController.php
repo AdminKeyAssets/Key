@@ -26,7 +26,6 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
-use Exception;
 use Maatwebsite\Excel\Facades\Excel;
 
 class LeadController extends BaseController
@@ -63,9 +62,7 @@ class LeadController extends BaseController
 
         $query->orderByDesc('id');
 
-        if (auth()->user()->getRolesNameAttribute() != 'administrator') {
-            $query->where('admin_id', auth()->user()->getAuthIdentifier());
-        }
+        $query->ownedBy(auth()->user());
 
         if ($request->create_date) {
             $createdDates = explode(',', $request->create_date);
@@ -142,26 +139,20 @@ class LeadController extends BaseController
      */
     public function createData(Request $request)
     {
-        try {
-            $this->baseData['routes'] = [
-                'create' => route('lead.create'),
-                'create_data' => route('lead.create_data'),
-                'save' => route('lead.store'),
-                'edit' => route('lead.edit', []),
-            ];
-            if ($request->get('id')) {
-                $lead = Lead::findOrFail($request->get('id'));
-                $this->baseData['item'] = $lead;
-            }
-            $this->baseData['prefixes'] = Country::groupBy('prefix')->get('prefix');
-
-            $this->baseData['managers'] = Admin::whereHas('roles', function ($query) {
-                $query->where('name', 'like', '%sale%manager%');
-            })->get();
-
-        } catch (\Exception $ex) {
-            throw new Exception($ex->getMessage(), 0, $ex);
+        $this->baseData['routes'] = [
+            'create' => route('lead.create'),
+            'create_data' => route('lead.create_data'),
+            'save' => route('lead.store'),
+            'edit' => route('lead.edit', []),
+        ];
+        if ($request->get('id')) {
+            $this->baseData['item'] = Lead::ownedBy(auth()->user())->findOrFail($request->get('id'));
         }
+        $this->baseData['prefixes'] = Country::groupBy('prefix')->get('prefix');
+
+        $this->baseData['managers'] = Admin::whereHas('roles', function ($query) {
+            $query->where('name', 'like', '%sale%manager%');
+        })->get();
 
         return ServiceResponse::jsonNotification('', 200, $this->baseData);
     }
@@ -180,11 +171,12 @@ class LeadController extends BaseController
 //            ]);
 //        }
 
-        // Calculate the full name from name and surname
-        $fullName = trim($request->name . ' ' . $request->surname);
+        $fullName = trim(preg_replace('/\s+/', ' ', (string) $request->full_name));
+        $user = auth()->user();
+        $isAdministrator = $user->hasRole('administrator');
 
         if ($request->id) {
-            $lead = Lead::where('id', $request->id)->first();
+            $lead = Lead::ownedBy($user)->findOrFail($request->id);
             $lead->update(
                 [
 //                    'name' => $request->name,
@@ -194,7 +186,7 @@ class LeadController extends BaseController
                     'email' => $request->email,
                     'prefix' => $request->prefix,
                     'status' => $request->status,
-                    'admin_id' => $request->admin_id ?? \Auth::user()->getAuthIdentifier(),
+                    'admin_id' => $isAdministrator ? ($request->admin_id ?? $user->id) : $lead->admin_id,
                     'marketing_channel' => $request->marketing_channel,
                 ]);
         } else {
@@ -207,7 +199,7 @@ class LeadController extends BaseController
                     'email' => $request->email,
                     'prefix' => $request->prefix,
                     'status' => 'New',
-                    'admin_id' => $request->admin_id ?? \Auth::user()->getAuthIdentifier(),
+                    'admin_id' => $isAdministrator ? ($request->admin_id ?? $user->id) : $user->id,
                     'marketing_channel' => $request->marketing_channel,
                 ]);
         }
@@ -216,18 +208,27 @@ class LeadController extends BaseController
         return ServiceResponse::jsonNotification('Lead Added successfully', 200, $this->baseData);
     }
 
+    // Anonymous submissions must not overwrite an existing lead, and a missing email must not match every lead without one
+    private function createPublicLead(LeadRequestApi $request): Lead
+    {
+        $attributes = [
+            'full_name' => trim($request->name . ' ' . $request->surname),
+            'phone' => $request->phone,
+            'prefix' => $request->prefix,
+        ];
+
+        return filled($request->email)
+            ? Lead::firstOrCreate(['email' => $request->email], $attributes)
+            : Lead::create($attributes);
+    }
+
     /**
      * @param LeadRequestApi $request
      * @return JsonResponse
      */
     public function storeApi(LeadRequestApi $request)
     {
-        $lead = Lead::updateOrCreate(['email' => $request->email],
-            [
-                'full_name' => $request->name . ' ' . $request->surname,
-                'phone' => $request->phone,
-                'prefix' => $request->prefix
-            ]);
+        $lead = $this->createPublicLead($request);
 
 
         return ServiceResponse::jsonNotification('Lead Added successfully', 200, $lead);
@@ -239,12 +240,7 @@ class LeadController extends BaseController
      */
     public function storeWeb(LeadRequestApi $request)
     {
-        $lead = Lead::updateOrCreate(['email' => $request->email],
-            [
-                'full_name' => $request->name . ' ' . $request->surname,
-                'phone' => $request->phone,
-                'prefix' => $request->prefix
-            ]);
+        $lead = $this->createPublicLead($request);
 
 
         return ServiceResponse::jsonNotification('Lead Added successfully', 200, [
@@ -295,12 +291,7 @@ class LeadController extends BaseController
      */
     public function destroy(Request $request)
     {
-        try {
-            Lead::findOrFail($request->get('id'))->delete();
-
-        } catch (\Exception $ex) {
-            throw new Exception($ex->getMessage(), 0, $ex);
-        }
+        Lead::ownedBy(auth()->user())->findOrFail($request->get('id'))->delete();
 
         return ServiceResponse::jsonNotification('Deleted successfully', 200, $this->baseData);
     }
@@ -329,7 +320,7 @@ class LeadController extends BaseController
             ->orderBy('full_name')
             ->get();
 
-        if (\Auth::user()->getRolesNameAttribute() == 'administrator') {
+        if (auth()->user()->hasRole('administrator')) {
             $this->baseData['leads'] = Lead::select('name', 'surname', 'full_name', DB::raw('COUNT(*) as total'))
                 ->groupBy('name', 'surname', 'full_name')
                 ->orderBy('full_name')
@@ -348,7 +339,9 @@ class LeadController extends BaseController
 
     public function updateManager(UpdateManagerRequest $request)
     {
-        Lead::where('id', $request->lead_id)->update(['admin_id' => $request->manager_id]);
+        abort_unless(auth()->user()->hasRole('administrator'), 403);
+
+        Lead::findOrFail($request->lead_id)->update(['admin_id' => $request->manager_id]);
 
         $this->baseData['manager'] = Admin::where('id', $request->manager_id)->first();
 
@@ -362,11 +355,13 @@ class LeadController extends BaseController
         return Excel::download(new LeadsExport($filters), 'leads.xlsx');
     }
 
-    public function storeStatus(Request $request)
+    public function storeStatus(Request $request, $id)
     {
-        $lead = Lead::where('id', $request->get('id'))->first()->update([
-            'status' => $request->get('status')
-        ]);
+        $request->validate(['status' => ['required', 'string', 'max:255']]);
+
+        $lead = Lead::ownedBy(auth()->user())->findOrFail($id);
+        $lead->update(['status' => $request->get('status')]);
+        $this->baseData['status'] = $lead->status;
 
         return ServiceResponse::jsonNotification(__('Status changed successfully'), 200, $this->baseData);
     }
@@ -380,7 +375,7 @@ class LeadController extends BaseController
 
             $file = $request->file('file');
 
-            Excel::import(new LeadsImport(auth()->user()->getAuthIdentifier()), $file);
+            Excel::import(new LeadsImport(auth()->user()), $file);
 
             return ServiceResponse::jsonNotification('Leads imported successfully!', 200, []);
         } catch (\Exception $ex) {
@@ -397,7 +392,7 @@ class LeadController extends BaseController
 
             $file = $request->file('file');
 
-            Excel::import(new LeadsStatusImport(auth()->user()->getAuthIdentifier()), $file);
+            Excel::import(new LeadsStatusImport(auth()->user()), $file);
 
             return ServiceResponse::jsonNotification('Leads imported successfully!', 200, []);
         } catch (\Exception $ex) {
@@ -414,7 +409,7 @@ class LeadController extends BaseController
 
             $file = $request->file('file');
 
-            Excel::import(new LeadsManagerImport(auth()->user()->getAuthIdentifier()), $file);
+            Excel::import(new LeadsManagerImport(auth()->user()), $file);
 
             return ServiceResponse::jsonNotification('Leads imported successfully!', 200, []);
         } catch (\Exception $ex) {
