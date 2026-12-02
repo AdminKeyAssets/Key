@@ -21,7 +21,8 @@ class Setting extends Model
     public static function setValue(string $key, $value): void
     {
         static::updateOrCreate(['key' => $key], ['value' => $value]);
-        Cache::forget(self::CACHE_KEY);
+        // Overwrite rather than forget, so a concurrent reader can't re-cache the old rows
+        Cache::forever(self::CACHE_KEY, static::pluck('value', 'key')->all());
     }
 
     public static function isEnabled(string $feature): bool
