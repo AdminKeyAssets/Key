@@ -1,17 +1,26 @@
 <template>
-    <div class="block" v-loading="loading">
-        <div class="form-horizontal form-bordered">
-            <div class="form-group">
-                <label class="col-md-2 control-label">News module:</label>
-                <div class="col-md-6">
-                    <el-switch v-model="form.news_enabled" active-text="On" inactive-text="Off"></el-switch>
-                </div>
-            </div>
+    <div class="block">
+        <el-form v-loading="loading"
+                 element-loading-text="Loading..."
+                 element-loading-spinner="el-icon-loading"
+                 element-loading-background="rgba(0, 0, 0, 0.8)"
+                 :model="form" class="form-horizontal form-bordered">
 
-            <el-button type="primary" size="medium" icon="el-icon-check" :loading="saving" @click="save">
-                Save
-            </el-button>
-        </div>
+            <el-row>
+                <div class="form-group">
+                    <label class="col-md-2 control-label">News module:</label>
+                    <div class="col-md-6">
+                        <el-switch v-model="form.news_enabled" active-text="On" inactive-text="Off"></el-switch>
+                    </div>
+                </div>
+            </el-row>
+
+            <div class="el-form-item registration-btn">
+                <el-button type="primary" @click="save" :disabled="loading" :loading="saving"
+                           style="margin: 0 1rem">Save
+                </el-button>
+            </div>
+        </el-form>
     </div>
 </template>
 
